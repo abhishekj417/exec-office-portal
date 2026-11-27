@@ -1291,5 +1291,59 @@ renderAll(); route();
 })();
 </script>
 
+
+<style>
+#simpleActions h2{margin-top:22px}
+.mode-btn{background:transparent;border:1px solid rgba(255,255,255,.25);color:#DDE3EF;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
+</style>
+<script>
+(() => {
+  const KEY = "exo-simple";
+  let simple = true;
+  try { if (localStorage.getItem(KEY) === "0") simple = false; } catch {}
+  const $ = (q) => document.querySelector(q);
+  const mk = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+  const HIDDEN = { home: "ceo", actions: "meetings", people: "ceo", rhythm: "meetings", build: "ceo" };
+  const meetLink = $('#nav a[href="#meetings"]');
+
+  // Where moved pieces go in Simple mode
+  const box = mk("div"); box.id = "simpleActions";
+  const aHead = mk("h2", "Decisions & actions"), aT = mk("div");
+  const rHead = mk("h2", "Papers and minutes"), rT = mk("div");
+  box.append(aHead, aT, rHead, rT);
+  $("#v-meetings").append(box);
+  const warnT = mk("div"); warnT.style.marginTop = "16px";
+  $("#v-ceo .grid.g32").after(warnT);
+
+  const moves = [];
+  const mover = (el, target) => { if (!el) return; const ph = document.createComment("simple-mode"); el.before(ph); moves.push({ el, ph, target }); };
+  mover($("#actBody").closest(".tbl-wrap"), aT);
+  mover($("#chaseBox"), aT);
+  mover($("#rhythmChecks").closest(".tbl-wrap"), rT);
+  mover($("#homeWarnings").closest(".panel"), warnT);
+
+  const hideInSimple = [$("#pulseList").closest(".panel"), $("#challengeBtn"), $("#riskBtn").closest(".row"),
+    $('#atlasTabs [data-tab="raid"]'), $('#atlasTabs [data-tab="charter"]')];
+
+  const toggle = mk("button", ""); toggle.type = "button"; toggle.className = "mode-btn"; toggle.id = "modeBtn";
+  $("#resetBtn").before(toggle);
+
+  function apply() {
+    document.body.classList.toggle("simple", simple);
+    Object.keys(HIDDEN).forEach((v) => { const a = $('#nav a[href="#' + v + '"]'); if (a) a.hidden = simple; });
+    moves.forEach(({ el, ph, target }) => { if (simple) target.append(el); else ph.after(el); });
+    box.hidden = !simple; warnT.hidden = !simple;
+    hideInSimple.forEach((e) => { if (e) e.style.display = simple ? "none" : ""; });
+    if (simple) { const sel = $('#atlasTabs [aria-selected="true"]'); if (sel && (sel.dataset.tab === "raid" || sel.dataset.tab === "charter")) $('#atlasTabs [data-tab="plan"]').click(); }
+    meetLink.firstChild.textContent = simple ? "Meetings & actions " : "Meetings & minutes ";
+    toggle.textContent = simple ? "Show everything" : "Back to simple view";
+    const v = location.hash.slice(1);
+    if (simple && HIDDEN[v]) location.hash = HIDDEN[v];
+  }
+  toggle.onclick = () => { simple = !simple; try { localStorage.setItem(KEY, simple ? "1" : "0"); } catch {} apply(); };
+  window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (simple && HIDDEN[v]) location.hash = HIDDEN[v]; });
+  apply();
+})();
+</script>
 </body>
 </html>
