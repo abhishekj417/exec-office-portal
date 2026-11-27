@@ -174,6 +174,18 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
 .impr .t{font-weight:600}
 .impr .h{font-size:12.5px;color:var(--muted)}
 .impr .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.leader{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
+.leader .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.leader .role{font-weight:600}
+.leader .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.leader .val{font-size:13px}
+.leader .counts{display:flex;flex-wrap:wrap;gap:6px}
+.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pb label{font-weight:600;display:block;margin-bottom:4px}
+.pb small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+@media (max-width:1100px){.leaders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.leaders,.pb{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1100px){.pulse{grid-template-columns:repeat(3,minmax(0,1fr))}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.impr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.pulse,.phases,.impr{grid-template-columns:minmax(0,1fr)}.layer{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g32,.g2{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
@@ -207,6 +219,7 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
       <a href="#atlas">Project Atlas</a>
       <a href="#meetings">Meetings &amp; minutes</a>
       <a href="#actions">Decisions &amp; actions <span class="badge" id="navOverdue" hidden></span></a>
+      <a href="#people">Stakeholders</a>
       <a href="#rhythm">Operating rhythm</a>
       <a href="#build">Built on Microsoft 365</a>
     </nav>
@@ -435,6 +448,52 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
       <div class="ai-box" id="chaseBox" hidden><div class="ai-head"><span>Draft reminder · send it yourself</span><button class="btn" id="chaseCopy" type="button">Copy</button></div><div class="ai-out" id="chaseOut"></div><div class="ai-note" id="chaseNote"></div><div class="sendbar" data-send="chase"></div></div>
     </section>
 
+    <!-- ============ STAKEHOLDERS ============ -->
+    <section class="view" id="v-people" hidden>
+      <div class="topline"><div><h1>Stakeholders</h1><p class="sub">Working with senior leaders across the Group: what each one needs from this office, what is open between us, and tools to say the right thing in the right way. Only the Executive Office sees this page; notes stay factual and professional.</p></div></div>
+      <div class="leaders" id="leaders"></div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel">
+          <h2>Same message, right audience</h2>
+          <p class="sub" style="margin:0 0 10px">One update, written the way each leader takes it in. AI uses the situation's data and the leader's preferences from the cards above.</p>
+          <div class="row">
+            <select id="msgSel" aria-label="Situation" style="flex:1;min-width:0">
+              <option value="atlas">Atlas: design approval 3 weeks late</option>
+              <option value="hotel">Hotel: cost-to-complete overdue</option>
+              <option value="jv">JV: decision due today</option>
+            </select>
+            <select id="audSel" aria-label="Audience"></select>
+            <button class="btn ai" id="audBtn" type="button">Write it</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Tone check before you send</h2>
+          <p class="sub" style="margin:0 0 10px">Paste a draft to a senior colleague. AI flags blame, a missing ask, overstepping the CEO's authority or too many words, then suggests a version that keeps the relationship.</p>
+          <textarea id="toneIn" rows="5" aria-label="Draft message"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn ai" id="toneBtn" type="button">Check the tone</button></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Before and after the hard conversations</h2>
+        <p class="sub" style="margin:0 0 10px">Two moments where this role earns trust: walking into a meeting on the CEO's behalf with a clear mandate, and raising bad news early, with a plan.</p>
+        <div class="row">
+          <select id="hardSel" aria-label="Initiative" style="flex:1;min-width:0"></select>
+          <button class="btn ai" id="mandateBtn" type="button">Mandate for attending on the CEO's behalf</button>
+          <button class="btn ai" id="escBtn" type="button">Early escalation note</button>
+        </div>
+      </div>
+
+      <div class="ai-box" id="peopleBox" hidden><div class="ai-head"><span id="peopleHead">AI draft</span><span class="row"><button class="btn" id="peopleCopy" type="button">Copy</button><button class="btn" id="peopleStop" type="button" hidden>Stop</button></span></div><div class="ai-out" id="peopleOut"></div><div class="ai-note" id="peopleNote"></div><div class="sendbar" data-send="people"></div></div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>My playbook</h2>
+        <p class="sub" style="margin:0 0 12px">How I work with senior people, from my own experience. Saved in this browser.</p>
+        <div class="pb" id="playbook"></div>
+      </div>
+    </section>
+
     <!-- ============ RHYTHM ============ -->
     <section class="view" id="v-rhythm" hidden>
       <div class="topline"><div><h1>Operating rhythm</h1><p class="sub">December 2026. Papers go out three working days before each business review; minutes within 24–48 hours.</p></div></div>
@@ -570,12 +629,22 @@ function seed() {
       { ref: "A-30", t: "Circulate JV options paper with three structures", init: "EO-05", owner: "MD Real Estate", due: "2026-11-24", done: true },
       { ref: "A-35", t: "Score both CRM vendors on cost, fit and data residency", init: "EO-09", owner: "Head of Digital", due: "2026-12-07", done: false },
     ],
+    leaders: [
+      { role: "CEO", cares: "Decisions he must make, and what happens if he waits", format: "Three lines first; detail on request", channel: "Short in-person slot; the Friday note", last: "2026-12-03" },
+      { role: "CFO", cares: "Cash, budget discipline, no surprises in the numbers", format: "Numbers first, with the reconciliation", channel: "Email with the workbook attached", last: "2026-11-30" },
+      { role: "MD Luxury Retail", cares: "Opening on time; the brand principal relationship", format: "Talk it through first, then the paper", channel: "Call or walk over", last: "2026-12-01" },
+      { role: "MD Real Estate", cares: "Landlord and developer relationships; deal terms", format: "Options, with legal points flagged", channel: "Scheduled meeting", last: "2026-11-24" },
+      { role: "GM Hospitality", cares: "Guest experience during the refurbishment; cost pressure", format: "Operational detail and practical help", channel: "Site visit", last: "2026-11-06" },
+      { role: "MD Distribution", cares: "Principal renewals and margin", format: "Short summary with the decision asked clearly", channel: "Call to set up, meeting to decide", last: "2026-11-18" },
+    ],
+    playbook: {},
     nextRef: 36,
   };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+{ const SD = seed(); for (const k of ["ceo", "leaders", "playbook"]) if (!S[k]) S[k] = SD[k]; }
 
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); };
 const SCLS = { "On track": "s-ok", "At risk": "s-risk", "Overdue": "s-bad", "Waiting for decision": "s-wait", "Done": "s-done", "Open": "s-risk", "Closed": "s-done" };
@@ -790,6 +859,77 @@ function renderCeo() {
   }));
 }
 
+/* ---------- Stakeholders ---------- */
+const SIT = {
+  atlas: { init: "EO-01", head: "Atlas design approval is 3 weeks late (now 11 Dec).", impact: "Margin before opening is down from 6 to 4 weeks; the 1 Sep 2027 opening still holds.", numbers: "No cost impact yet. Fit-out start moves from 4 Jan to 18 Jan. The AED 0.6m contractor advance was not paid.", action: "Parallel tender issued; MD Real Estate is escalating with the landlord.", ask: "nothing today; if approval slips past 18 Dec, a decision on the contractor advance" },
+  hotel: { init: "EO-03", head: "The hotel's revised cost-to-complete is 13 days late.", impact: "We can't confirm the Q1 refurbishment budget until it arrives.", numbers: "Approved budget unchanged; the size of any overrun is not yet known.", action: "Chased twice; it is on Monday's priority review.", ask: "a firm date for the revised cost-to-complete" },
+  jv: { init: "EO-05", head: "The residential tower JV go / no-go is due today.", impact: "The developer's exclusivity lapses on 10 Dec.", numbers: "60:40 structure, as in the options paper of 24 Nov.", action: "Recommendation: go, with an exit clause if permits slip beyond 12 months.", ask: "the CEO's decision today" },
+};
+const PLAYBOOK = [
+  ["trust", "Building trust with a new business head", "A time I earned credibility by helping first, before asking for anything."],
+  ["disagree", "Disagreeing with a senior leader", "How I raised a concern about someone's numbers or plan without making it personal."],
+  ["badnews", "Taking bad news to the top", "A time I raised a problem early, with the facts and a plan."],
+  ["no", "Saying no without closing the door", "How I declined a request but kept the relationship and offered another route."],
+  ["represent", "Representing someone more senior", "How I stayed within my mandate and reported back."],
+  ["confidence", "Keeping confidences", "How I handled sensitive information on a need-to-know basis."],
+];
+function renderPeople() {
+  $("#leaders").replaceChildren(...S.leaders.map((L) => {
+    const owns = S.actions.filter((a) => a.owner === L.role && !a.done);
+    const over = owns.filter((a) => actStatus(a) === "Overdue").length;
+    const dec = S.initiatives.filter((i) => i.owner === L.role && i.decision).length;
+    const since = days(L.last, TODAY);
+    const btn = el("button", { class: "btn", type: "button", text: "Spoke today", onclick: () => { L.last = TODAY; save(); renderPeople(); toast(`Logged a conversation with ${L.role}`); } });
+    return el("div", { class: "leader" },
+      el("div", { class: "who" }, el("span", { class: "role", text: L.role }), el("span", { class: "mono " + (since > 21 ? "c-risk" : "muted"), text: since === 0 ? "Spoke today" : `${since} d since we spoke` })),
+      el("div", {}, el("div", { class: "lbl", text: "What matters to them" }), el("div", { class: "val", text: L.cares })),
+      el("div", {}, el("div", { class: "lbl", text: "How they like information" }), el("div", { class: "val", text: `${L.format} · ${L.channel}` })),
+      el("div", { class: "counts" }, el("span", { class: "pill s-wait", text: `${owns.length} open actions` }), over ? el("span", { class: "pill s-bad", text: `${over} overdue` }) : null, dec ? el("span", { class: "pill s-risk", text: `${dec} waiting on CEO` }) : null, since > 21 ? el("span", { class: "pill s-risk", text: "Due a catch-up" }) : null),
+      el("div", {}, btn));
+  }));
+  const pb = $("#playbook");
+  if (!pb.children.length) pb.replaceChildren(...PLAYBOOK.map(([k, t, hint]) => {
+    const ta = el("textarea", { id: "pb-" + k, rows: "4", placeholder: "Write your own example here." }); ta.value = S.playbook[k] || "";
+    ta.addEventListener("input", () => { S.playbook[k] = ta.value; clearTimeout(ta._t); ta._t = setTimeout(save, 400); });
+    return el("div", {}, el("label", { for: "pb-" + k, text: t }), el("small", { text: hint }), ta);
+  }));
+}
+{
+  const aud = $("#audSel");
+  [...S.leaders.map((l) => l.role), "Chairman (board summary)"].forEach((r) => aud.append(el("option", { value: r, text: "For " + r })));
+  const hs = $("#hardSel");
+  S.initiatives.forEach((i) => { const o = el("option", { value: i.id, text: i.name }); if (i.id === "EO-05") o.selected = true; hs.append(o); });
+  $("#toneIn").value = "Hi, the hotel cost-to-complete is now 13 days late. This is not acceptable and the CEO is not happy. Send it today without fail.\nRegards";
+}
+const situationData = (key) => { const s = SIT[key]; const i = S.initiatives.find((x) => x.id === s.init); return { situation: s, initiative: i, open_actions: S.actions.filter((a) => a.init === s.init && !a.done).map((a) => ({ ...a, status: actStatus(a) })), ...(key === "atlas" ? { margin_before_opening_days: atlasFloat() } : {}) }; };
+function audFallback(key, who) {
+  const s = SIT[key];
+  if (who === "CEO") return `${s.head}\n${s.impact}\nWhat I need from you: ${s.ask}.`;
+  if (who === "CFO") return `${s.head}\n- Numbers: ${s.numbers}\n- Impact: ${s.impact}\n- Next step: ${s.action}`;
+  if (who.startsWith("Chairman")) return `Summary for the Chairman: ${s.head} ${s.impact} ${s.action}`;
+  return `Hi, a quick update. ${s.head} ${s.action}\nWhat I need from you: ${s.ask}. Happy to help unblock anything on your side.`;
+}
+let peopleKind = "";
+$("#audBtn").onclick = () => {
+  const key = $("#msgSel").value, who = $("#audSel").value, L = S.leaders.find((l) => l.role === who);
+  peopleKind = `Update for ${who}`; $("#peopleHead").textContent = `Draft for ${who} · review before sending`;
+  runAI({ box: "#peopleBox", out: "#peopleOut", note: "#peopleNote", stop: "#peopleStop", copyBtn: "#peopleCopy", prompt: `Write an update about this situation for ${who} in a family-owned group. ${L ? `They care about: ${L.cares}. They like information as: ${L.format}.` : "Write a 3-sentence board-level summary with no operational detail."} ${STYLE} Match their preferred format exactly. Under 90 words. Never blame anyone by name.\n\nData:\n${JSON.stringify(situationData(key))}`, fallback: audFallback(key, who) });
+};
+$("#toneBtn").onclick = () => {
+  peopleKind = "Message"; $("#peopleHead").textContent = "Tone check · your call what to change";
+  runAI({ box: "#peopleBox", out: "#peopleOut", note: "#peopleNote", stop: "#peopleStop", copyBtn: "#peopleCopy", tier: "quick", prompt: `Review this draft message from the Executive Office to a senior colleague in a family-owned group. The Executive Office supports the CEO but has no authority over business heads, so it must never sound like it is giving orders or using the CEO's name as a threat. ${STYLE} Give: ISSUES (up to 4 bullets: blame, unclear ask, overstepping, length, tone), then SUGGESTED VERSION (under 70 words, courteous, a clear ask with a date, an offer of help). Draft:\n\n${$("#toneIn").value.slice(0, 3000)}`, fallback: "ISSUES\n- Uses the CEO's displeasure as pressure; that oversteps the Executive Office's role and will cost trust.\n- \"Not acceptable\" reads as blame in writing; keep judgement for a conversation.\n- The ask has no realistic date and no offer of help.\n\nSUGGESTED VERSION\nHi, a quick one on the revised cost-to-complete for the refurbishment, which was due on 20 Nov. Could you let me know a realistic date by tomorrow, so I can reflect it in Monday's priority review? If something is holding it up, tell me and I'll help unblock it.\nThanks" });
+};
+$("#mandateBtn").onclick = () => {
+  const i = S.initiatives.find((x) => x.id === $("#hardSel").value);
+  peopleKind = "Mandate: " + i.name; $("#peopleHead").textContent = "Mandate · agree it with the CEO before the meeting";
+  runAI({ box: "#peopleBox", out: "#peopleOut", note: "#peopleNote", stop: "#peopleStop", copyBtn: "#peopleCopy", prompt: `The Executive Office manager will attend a meeting about this initiative on the CEO's behalf. Draft a one-page mandate to agree with the CEO beforehand. ${STYLE} Sections, each a label line: CEO POSITION, I CAN AGREE, I MUST BRING BACK, DO NOT DISCUSS (always include shareholder and family matters), AFTER THE MEETING (debrief to the CEO within 2 hours). Under 160 words.\n\nData:\n${JSON.stringify({ initiative: i, actions: S.actions.filter((a) => a.init === i.id) })}`, fallback: i.id === "EO-05" ? "CEO POSITION\n- Supports going ahead on the 60:40 structure, with an exit clause if building permits slip beyond 12 months.\n\nI CAN AGREE\n- The term-sheet timetable and next meeting dates\n- Wording of the exit clause, within the principle above\n\nI MUST BRING BACK\n- Any change to the 60:40 split or to capital calls\n- Any new guarantee or commitment from the Group\n\nDO NOT DISCUSS\n- Shareholder or family matters; other Group deals\n\nAFTER THE MEETING\n- Debrief note to the CEO within 2 hours: what was agreed, what they asked for, what needs his decision." : `CEO POSITION\n- Current status: ${i.status}. ${i.update}.\n\nI CAN AGREE\n- Dates and next steps for "${i.next}"\n\nI MUST BRING BACK\n- Any change to budget, scope or commitments from the Group\n\nDO NOT DISCUSS\n- Shareholder or family matters; other Group deals\n\nAFTER THE MEETING\n- Debrief note to the CEO within 2 hours.` });
+};
+$("#escBtn").onclick = () => {
+  const i = S.initiatives.find((x) => x.id === $("#hardSel").value);
+  peopleKind = "Early warning: " + i.name; $("#peopleHead").textContent = "Early escalation · facts and a plan, no blame";
+  runAI({ box: "#peopleBox", out: "#peopleOut", note: "#peopleNote", stop: "#peopleStop", copyBtn: "#peopleCopy", prompt: `Draft a short early-escalation note to the CEO about this initiative. ${STYLE} Sections, each a label line: WHAT HAPPENED, IMPACT, WHAT WE ARE DOING, WHAT WE NEED FROM YOU, NEXT UPDATE. No blame; name owners by role. Under 130 words.\n\nData:\n${JSON.stringify({ initiative: i, actions: S.actions.filter((a) => a.init === i.id).map((a) => ({ ...a, status: actStatus(a) })), ...(i.id === "EO-01" ? { milestones: S.milestones.map((m) => ({ ...m, status: msStatus(m) })), margin_before_opening_days: atlasFloat(), raid: S.raid.filter((r) => r.status === "Open") } : {}) })}`, fallback: i.id === "EO-01" ? "WHAT HAPPENED\nThe landlord's design approval has slipped 3 weeks, to 11 Dec.\n\nIMPACT\nFit-out start moves from 4 Jan to 18 Jan. Margin before opening drops from 6 to 4 weeks. The 1 Sep opening still holds; no cost impact yet.\n\nWHAT WE ARE DOING\nThe fit-out tender went out early on pre-approval drawings (your decision D-14). MD Real Estate is escalating with the landlord.\n\nWHAT WE NEED FROM YOU\nNothing today. If approval slips past 18 Dec, a decision on the AED 0.6m contractor advance.\n\nNEXT UPDATE\nIn Friday's note, or sooner if the date moves." : `WHAT HAPPENED\n${i.update}.\n\nIMPACT\nNext milestone "${i.next}" (due ${fmtD(i.due)}) is ${i.status.toLowerCase()}.\n\nWHAT WE ARE DOING\n${i.owner} owns the fix; it is on Monday's priority review.\n\nWHAT WE NEED FROM YOU\n${i.decision || "Nothing today."}\n\nNEXT UPDATE\nIn Friday's note.` });
+};
+
 const IMPR = [
   ["Live", "Decision queue", "Recommendation, deadline and cost of waiting; decided in one click and logged"],
   ["Live", "Today's meetings with briefs", "Each meeting links to a one-page brief built from the latest data"],
@@ -806,10 +946,10 @@ const IMPR = [
 ];
 function renderBuild() { $("#imprList").replaceChildren(...IMPR.map(([tag, t, h]) => el("div", {}, el("div", { class: "tag", style: tag === "Next" ? "color:var(--wait)" : "", text: tag === "Live" ? "In this demo" : "Next" }), el("div", { class: "t", text: t }), el("div", { class: "h", text: h })))); }
 
-function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
+function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderPeople(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
 
 /* ---------- Routing ---------- */
-const VIEWS = ["ceo", "home", "portfolio", "atlas", "meetings", "actions", "rhythm", "build"];
+const VIEWS = ["ceo", "home", "portfolio", "atlas", "meetings", "actions", "people", "rhythm", "build"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ceo";
   VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
@@ -971,6 +1111,7 @@ const SENDERS = {
   brief: () => ({ subject: "Brief: " + (S.initiatives.find((i) => i.id === $("#briefSel").value) || {}).name, body: $("#briefOut").textContent }),
   chase: () => ({ subject: "Reminder: " + (lastChase ? lastChase.t : "open action"), body: $("#chaseOut").textContent }),
   explainer: () => ({ subject: "How the Executive Office portal works", body: EXPLAINER }),
+  people: () => ({ subject: peopleKind || "Update", body: $("#peopleOut").textContent }),
 };
 $$(".sendbar").forEach((bar) => {
   const kind = bar.dataset.send;
