@@ -1,0 +1,9 @@
+{
+  "name": "exec-office-portal",
+  "private": true,
+  "type": "module",
+  "description": "Demo Executive Office portal: portfolio tracking, CEO desk and AI-assisted drafting. All data is illustrative.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}

@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Executive Office Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fixed left rail of workspaces + scrolling work area; rail becomes a top strip on phones */
+:root{
+  --bg:#F5F6F9; --surface:#FFFFFF; --surface-2:#EEF0F5; --line:#DCE0E8;
+  --fg:#1B2233; --muted:#5D6678; --navy:#14213D; --navy-fg:#FFFFFF;
+  --gold:#9A7642; --gold-soft:#F3ECE0;
+  --ok:#2E7D32; --ok-soft:#E3F1E4; --risk:#A86B12; --risk-soft:#FBEFD9;
+  --bad:#B3261E; --bad-soft:#F8E1DF; --wait:#3F5F8F; --wait-soft:#E2E9F4; --done:#6B7280; --done-soft:#ECEDF0;
+  --ai:#5B4BB7; --ai-soft:#ECE9FA;
+  --display:"IBM Plex Serif",Cambria,Georgia,serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1320; --surface:#161D2E; --surface-2:#1E2739; --line:#2C364B;
+  --fg:#E6E9F0; --muted:#9AA3B5; --navy:#22345C; --navy-fg:#FFFFFF;
+  --gold:#D2AE73; --gold-soft:#2E2819;
+  --ok:#6CC070; --ok-soft:#1B2E1D; --risk:#E2A84A; --risk-soft:#33280F; --bad:#EF7A70; --bad-soft:#3A1C1A;
+  --wait:#8FAEDD; --wait-soft:#1D2A40; --done:#9AA1AE; --done-soft:#252B36; --ai:#AFA2F5; --ai-soft:#262143;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1320; --surface:#161D2E; --surface-2:#1E2739; --line:#2C364B;
+  --fg:#E6E9F0; --muted:#9AA3B5; --navy:#22345C; --navy-fg:#FFFFFF;
+  --gold:#D2AE73; --gold-soft:#2E2819;
+  --ok:#6CC070; --ok-soft:#1B2E1D; --risk:#E2A84A; --risk-soft:#33280F; --bad:#EF7A70; --bad-soft:#3A1C1A;
+  --wait:#8FAEDD; --wait-soft:#1D2A40; --done:#9AA1AE; --done-soft:#252B36; --ai:#AFA2F5; --ai-soft:#262143;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--navy);color:var(--navy-fg);padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{padding:0 8px}
+.brand .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#D9BE8C}
+.brand .name{font-family:var(--display);font-size:20px;line-height:1.2;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:#C9D1E3;text-decoration:none;padding:9px 10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.badge{font-family:var(--mono);font-size:11px;background:#B3261E;color:#fff;border-radius:999px;padding:1px 7px}
+.rail-foot{margin-top:auto;font-size:12px;color:#A9B3C9;padding:0 8px;display:flex;flex-direction:column;gap:8px}
+.rail-foot button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#DDE3EF;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
+main{padding-block:26px 48px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));min-width:0}
+.topline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:600;font-size:28px;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 10px}
+h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.today{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g32{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.stat{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stat .n{font-family:var(--display);font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-weight:600}
+.stat .d{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-ok{background:var(--ok-soft);color:var(--ok)} .s-risk{background:var(--risk-soft);color:var(--risk)}
+.s-bad{background:var(--bad-soft);color:var(--bad)} .s-wait{background:var(--wait-soft);color:var(--wait)} .s-done{background:var(--done-soft);color:var(--done)}
+.c-ok{color:var(--ok)} .c-risk{color:var(--risk)} .c-bad{color:var(--bad)} .c-wait{color:var(--wait)}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{font-weight:600}
+.item .m{font-size:12.5px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea{width:100%;resize:vertical;line-height:1.5}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--navy);color:var(--navy-fg);border-color:var(--navy)}
+.btn.ai{background:var(--ai);color:#fff;border-color:var(--ai)}
+.btn.ai::before{content:"✦ "}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip:hover{border-color:var(--ai);color:var(--ai)}
+.ai-box{border:1px solid var(--ai);background:var(--ai-soft);border-radius:var(--r);padding:14px 16px;margin-top:12px}
+.ai-box[hidden]{display:none}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--ai);letter-spacing:.04em;text-transform:uppercase}
+.ai-out{white-space:pre-wrap;color:var(--fg);max-width:80ch}
+.ai-note{font-size:12px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--gold)}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;font-weight:500}
+.big{font-family:var(--display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin-bottom:12px}
+.slider label{font-weight:500}
+.slider output{font-family:var(--mono);text-align:right}
+.slider input{grid-column:1 / -1;width:100%;padding:0;accent-color:var(--navy)}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:12px}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scen > div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.scen .lab{font-size:12px;color:var(--muted)}
+.scen .you{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.svg-wrap{overflow-x:auto}
+svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:0 4px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:96px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.day.is-today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.day .dn{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.ev{font-size:11.5px;line-height:1.3;border-radius:5px;padding:3px 6px;font-weight:500;overflow-wrap:anywhere}
+.ev.weekly{background:var(--surface-2)} .ev.monthly{background:var(--wait-soft);color:var(--wait)}
+.ev.quarterly{background:var(--gold-soft);color:var(--gold)} .ev.project{background:var(--risk-soft);color:var(--risk)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how > div{border-top:2px solid var(--line);padding-top:10px}
+.how .k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.how .k.rule{color:var(--navy)} :root[data-theme="dark"] .how .k.rule{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .how .k.rule{color:var(--gold)}}
+.how .k.aik{color:var(--ai)} .how .k.human{color:var(--ok)}
+.how p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.toast{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--navy-fg);padding:10px 14px;border-radius:8px;font-weight:500;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:none}
+.muted{color:var(--muted)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+.view[hidden]{display:none!important}
+.sendbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--ai)}
+.sendbar input{flex:1;min-width:180px}
+.sendbar .st{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.sendbar .st a{color:var(--ai);font-weight:600}
+.meet{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.meet:first-child{border-top:0}
+.meet .time{font-family:var(--mono);font-weight:500}
+.dec{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.dec .rec{background:var(--surface-2);border-radius:6px;padding:8px 10px;font-size:13px}
+.dec .cost{font-size:12.5px;color:var(--bad);font-weight:600}
+.pulse{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pulse > div{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.pulse .bn{font-weight:600}
+.pulse .var{font-family:var(--mono);font-weight:500;font-size:13px}
+.pulse svg{width:100%;height:36px;display:block;margin-top:6px}
+.lock{border:1px dashed var(--muted);border-radius:8px;padding:14px;display:flex;gap:12px;align-items:center;background:var(--surface-2)}
+.lock .ic{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--navy-fg);display:grid;place-items:center;font-weight:700;flex:none}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.chk:first-child{border-top:0}
+.chk input{margin-top:3px}
+.chk.done .t{text-decoration:line-through;color:var(--muted)}
+.arch{display:grid;gap:8px}
+.layer{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.layer .lk{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.layer .tool{font-weight:600}
+.layer .what{color:var(--muted);font-size:13px}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.phases > div{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.phases .wk{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.phases ol{padding-left:18px;margin:6px 0 0;font-size:13px;display:grid;gap:4px}
+.impr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.impr > div{border-top:2px solid var(--line);padding-top:8px}
+.impr .t{font-weight:600}
+.impr .h{font-size:12.5px;color:var(--muted)}
+.impr .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+@media (max-width:1100px){.pulse{grid-template-columns:repeat(3,minmax(0,1fr))}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.impr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.pulse,.phases,.impr{grid-template-columns:minmax(0,1fr)}.layer{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g32,.g2{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 10px;gap:10px}
+  nav{flex-direction:row;overflow-x:auto;gap:4px}
+  nav a{white-space:nowrap}
+  .rail-foot{display:none}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .scen{grid-template-columns:minmax(0,1fr)}
+  .cal{grid-template-columns:minmax(0,1fr)}.cal .dh{display:none}
+  .kv{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="eyebrow">Executive Office</div>
+      <div class="name">Strategic Projects Portal</div>
+    </div>
+    <nav id="nav" aria-label="Workspaces">
+      <a href="#ceo">CEO desk</a>
+      <a href="#home">Command centre</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#atlas">Project Atlas</a>
+      <a href="#meetings">Meetings &amp; minutes</a>
+      <a href="#actions">Decisions &amp; actions <span class="badge" id="navOverdue" hidden></span></a>
+      <a href="#rhythm">Operating rhythm</a>
+      <a href="#build">Built on Microsoft 365</a>
+    </nav>
+    <div class="rail-foot">
+      <div>All names and figures are illustrative. Edits stay in your browser.</div>
+      <button id="resetBtn" type="button">Reset demo data</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <!-- ============ CEO DESK ============ -->
+    <section class="view" id="v-ceo">
+      <div class="topline">
+        <div>
+          <h1>CEO desk</h1>
+          <p class="sub">The CEO's own page: today's meetings, decisions to make, promises both ways, approvals and how each business is trading. Built from the same data the Executive Office runs.</p>
+        </div>
+        <span class="today">Thu 3 Dec 2026</span>
+      </div>
+      <div class="grid g32">
+        <div class="panel">
+          <h2>Today</h2>
+          <div class="list" id="ceoMeetings"></div>
+        </div>
+        <div class="panel">
+          <h2>Approvals</h2>
+          <div class="list" id="ceoApprovals"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Decisions waiting on you</h2>
+        <div class="grid g2" id="ceoDecisions"></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel"><h2>What I promised</h2><div id="ceoOwe"></div></div>
+        <div class="panel"><h2>What I'm waiting for</h2><div id="ceoWait"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Business pulse · revenue year to date vs budget</h2>
+        <div class="pulse" id="ceoPulse"></div>
+        <p class="muted" style="font-size:12px;margin:10px 0 0">AED m, January to November 2026. Monthly figures from each business's finance pack; in the live build, from ERP extracts.</p>
+      </div>
+      <div class="lock" style="margin-top:16px">
+        <div class="ic" aria-hidden="true">✕</div>
+        <div><div style="font-weight:600">Family and shareholder matters · 2 items</div><div class="muted" style="font-size:12.5px">Kept on a separate restricted site. Visible to the CEO and named family-office members only; not shown here and not readable by AI features.</div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-home" hidden>
+      <div class="topline">
+        <div>
+          <h1>Good morning. Here is what needs you this week.</h1>
+          <p class="sub">The portfolio across five businesses, built from the tracker, the milestone plans and the action log. Statuses update themselves from dates; drafts come from AI; every decision stays with people.</p>
+        </div>
+        <span class="today" id="todayLbl"></span>
+      </div>
+      <div class="grid g4" id="homeStats"></div>
+      <div class="grid g32" style="margin-top:16px">
+        <div class="panel">
+          <h2>Waiting on a CEO decision</h2>
+          <div class="list" id="homeDecisions"></div>
+        </div>
+        <div class="panel">
+          <h2>Early warnings</h2>
+          <div class="list" id="homeWarnings"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Ask the portfolio</h2>
+        <p class="sub" style="margin:0 0 10px">Ask a question in plain English. AI reads the live tracker, milestones, RAID and action log, and answers from them alone.</p>
+        <div class="row" id="askChips">
+          <button class="chip" type="button">What needs my decision this week, and what happens if I wait?</button>
+          <button class="chip" type="button">Which initiatives are slipping, and who owns the fix?</button>
+          <button class="chip" type="button">Summarise Project Atlas in three lines for the Chairman.</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="askInput" type="text" placeholder="e.g. Which business has the most open actions?" style="flex:1;min-width:0" aria-label="Question for the portfolio">
+          <button class="btn ai" id="askBtn" type="button">Ask</button>
+        </div>
+        <div class="ai-box" id="askBox" hidden><div class="ai-head"><span>AI answer · from portfolio data</span><button class="btn" id="askStop" type="button" hidden>Stop</button></div><div class="ai-out" id="askOut"></div><div class="ai-note" id="askNote"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>How this office uses technology</h2>
+        <div class="how">
+          <div><div class="k rule">Rules do the checking</div><p>Statuses come from dates, not opinions. A missed milestone turns an initiative amber; an action past its due date turns red and appears here without anyone flagging it.</p></div>
+          <div><div class="k aik">AI does the drafting</div><p>Weekly updates, meeting briefs, minutes from rough notes, reminders and a second look at business-case assumptions. Each draft is built only from the data in this portal.</p></div>
+          <div><div class="k human">People make the calls</div><p>Nothing is sent or logged without a person approving it. In a live rollout this would run on the Group's approved AI platform, with access limited on a need-to-know basis.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PORTFOLIO ============ -->
+    <section class="view" id="v-portfolio" hidden>
+      <div class="topline">
+        <div><h1>Portfolio tracker</h1><p class="sub">One list of the executive's initiatives across all businesses. Change a status and every view updates.</p></div>
+        <div class="row">
+          <select id="bizFilter" aria-label="Filter by business"></select>
+          <button class="btn ai" id="weeklyBtn" type="button">Draft Friday update</button>
+        </div>
+      </div>
+      <div class="ai-box" id="weeklyBox" hidden><div class="ai-head"><span>Draft Friday update · review before sending</span><span class="row"><button class="btn" id="weeklyCopy" type="button">Copy</button><button class="btn" id="weeklyStop" type="button" hidden>Stop</button></span></div><div class="ai-out" id="weeklyOut"></div><div class="ai-note" id="weeklyNote"></div><div class="sendbar" data-send="weekly"></div></div>
+      <div class="tbl-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Initiative</th><th>Business</th><th>Owner</th><th>Status</th><th>Next milestone</th><th>Due</th><th>Decision needed</th></tr></thead>
+          <tbody id="trackerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ ATLAS ============ -->
+    <section class="view" id="v-atlas" hidden>
+      <div class="topline">
+        <div><h1>Project Atlas</h1><p class="sub">New flagship boutique opening with the mall on 1 Sep 2027. Sponsor: CEO. Owner: MD Luxury Retail.</p></div>
+        <span id="atlasStatus"></span>
+      </div>
+      <div class="tabs" role="tablist" id="atlasTabs">
+        <button role="tab" aria-selected="true" data-tab="plan" type="button">Milestones</button>
+        <button role="tab" aria-selected="false" data-tab="case" type="button">Business case</button>
+        <button role="tab" aria-selected="false" data-tab="raid" type="button">RAID log</button>
+        <button role="tab" aria-selected="false" data-tab="charter" type="button">Charter</button>
+      </div>
+
+      <div data-pane="plan">
+        <div class="grid g4" id="atlasStats"></div>
+        <div class="panel" style="margin-top:16px">
+          <h2>Plan vs forecast</h2>
+          <p class="sub" style="margin:0 0 10px">Change a forecast date and the safety margin before opening recalculates. Below 3 weeks the project turns red.</p>
+          <div class="svg-wrap"><svg id="gantt" role="img" aria-label="Milestone plan versus forecast"></svg></div>
+          <div class="legend"><span style="--c:var(--muted)">Plan</span><span style="--c:var(--risk)">Slip</span><span style="--c:var(--ok)">Forecast on plan</span></div>
+        </div>
+        <div class="tbl-wrap" style="margin-top:16px">
+          <table>
+            <thead><tr><th>Milestone</th><th>Owner</th><th>Plan</th><th>Forecast</th><th>Slip</th><th>Status</th></tr></thead>
+            <tbody id="msBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-pane="case" hidden>
+        <div class="grid g32">
+          <div class="panel">
+            <h2>Test the assumptions</h2>
+            <p class="sub" style="margin:0 0 14px">AED m, pre-tax, 5 years, 10% hurdle rate. Start from the submitted case and move one lever at a time.</p>
+            <div class="slider"><label for="sRamp">Year-1 sales vs steady state</label><output id="oRamp"></output><input id="sRamp" type="range" min="60" max="100" step="5"><small>Submitted: 100%. Comparable new boutiques: about 80% in year 1, 90% in year 2.</small></div>
+            <div class="slider"><label for="sGm">Gross margin</label><output id="oGm"></output><input id="sGm" type="range" min="34" max="44" step="1"><small>Submitted: 42%. Portfolio average for comparable boutiques: 38%.</small></div>
+            <div class="slider"><label for="sEsc">Rent escalation per year</label><output id="oEsc"></output><input id="sEsc" type="range" min="0" max="6" step="1"><small>Submitted model: flat. Draft lease: 5%.</small></div>
+            <div class="slider"><label for="sCann">Sales lost at nearby boutique (AED m/yr)</label><output id="oCann"></output><input id="sCann" type="range" min="0" max="5" step="0.5"><small>Submitted: none. Our boutique 4 km away is the closest comparable.</small></div>
+            <div class="slider"><label for="sLand">Landlord fit-out contribution (AED m)</label><output id="oLand"></output><input id="sLand" type="range" min="0" max="6" step="0.5"><small>Negotiable as an approval condition. Gross fit-out: AED 18m.</small></div>
+            <div class="row"><button class="btn" id="setBase" type="button">Submitted case</button><button class="btn" id="setTest" type="button">Tested case</button><button class="btn" id="setCond" type="button">With conditions</button></div>
+          </div>
+          <div class="panel">
+            <h2>Result</h2>
+            <div class="scen" id="scen"></div>
+            <div class="svg-wrap" style="margin-top:14px"><svg id="cumChart" role="img" aria-label="Cumulative cash flow by year"></svg></div>
+            <div class="legend"><span style="--c:var(--muted)">Submitted</span><span style="--c:var(--bad)">Tested</span><span style="--c:var(--navy)">Your scenario</span></div>
+            <p id="verdict" style="margin:12px 0 0;font-weight:600"></p>
+            <button class="btn ai" id="challengeBtn" type="button" style="margin-top:12px">Challenge these assumptions</button>
+          </div>
+        </div>
+        <div class="ai-box" id="challengeBox" hidden><div class="ai-head"><span>AI second opinion · on your current scenario</span><button class="btn" id="challengeStop" type="button" hidden>Stop</button></div><div class="ai-out" id="challengeOut"></div><div class="ai-note" id="challengeNote"></div></div>
+      </div>
+
+      <div data-pane="raid" hidden>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Type</th><th>Description</th><th>Impact</th><th>Owner</th><th>Action / mitigation</th><th>Status</th></tr></thead>
+            <tbody id="raidBody"></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn ai" id="riskBtn" type="button">Suggest risks we may have missed</button></div>
+        <div class="ai-box" id="riskBox" hidden><div class="ai-head"><span>AI suggestions · add only the ones you agree with</span></div><div id="riskOut" class="list"></div><div class="ai-note" id="riskNote"></div></div>
+      </div>
+
+      <div data-pane="charter" hidden>
+        <div class="grid g2">
+          <div class="panel"><h2>Objective and scope</h2><dl class="kv">
+            <dt>Objective</dt><dd>Open a 650 m² flagship boutique on the day the mall opens</dd>
+            <dt>In scope</dt><dd>Lease, fit-out, IT and POS, hiring 22 staff, opening stock</dd>
+            <dt>Out of scope</dt><dd>Brand marketing campaign (separate budget)</dd></dl></div>
+          <div class="panel"><h2>Governance</h2><dl class="kv">
+            <dt>Sponsor</dt><dd>CEO</dd><dt>Owner</dt><dd>MD Luxury Retail</dd>
+            <dt>Steering</dt><dd>Monthly; checkpoint at each gate</dd>
+            <dt>Executive Office</dt><dd>Tracking, assumption testing, minutes, early warnings</dd></dl></div>
+          <div class="panel"><h2>Approval conditions</h2><dl class="kv">
+            <dt>Landlord</dt><dd>Fit-out contribution of at least AED 4m <span class="pill s-done">Secured</span></dd>
+            <dt>Lease</dt><dd>Rent escalation capped at 3% a year <span class="pill s-done">Secured</span></dd>
+            <dt>Capex</dt><dd>Released at the design-approval gate <span class="pill s-risk">Pending</span></dd></dl></div>
+          <div class="panel"><h2>Success measures</h2><dl class="kv">
+            <dt>Opening date</dt><dd class="mono">1 Sep 2027</dd><dt>Net capex</dt><dd class="mono">≤ AED 14m</dd>
+            <dt>Year-1 sales</dt><dd class="mono">≥ AED 38m</dd><dt>Gross margin</dt><dd class="mono">≥ 38%</dd><dt>Payback</dt><dd class="mono">≤ 3.5 years</dd></dl></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MEETINGS ============ -->
+    <section class="view" id="v-meetings" hidden>
+      <div class="topline"><div><h1>Meetings &amp; minutes</h1><p class="sub">Brief the CEO before a meeting. Turn rough notes into minutes and logged actions within the hour.</p></div></div>
+      <div class="grid g2">
+        <div class="panel">
+          <h2>1 · Pre-meeting brief</h2>
+          <p class="sub" style="margin:0 0 10px">Choose the initiative on the agenda. The brief pulls its status, open risks, open actions and the decision needed.</p>
+          <div class="row"><select id="briefSel" aria-label="Initiative to brief on" style="flex:1;min-width:0"></select><button class="btn ai" id="briefBtn" type="button">Draft brief</button></div>
+          <div class="ai-box" id="briefBox" hidden><div class="ai-head"><span>Draft brief · half a page</span><span class="row"><button class="btn" id="briefCopy" type="button">Copy</button><button class="btn" id="briefStop" type="button" hidden>Stop</button></span></div><div class="ai-out" id="briefOut"></div><div class="ai-note" id="briefNote"></div><div class="sendbar" data-send="brief"></div></div>
+        </div>
+        <div class="panel">
+          <h2>2 · Notes to minutes</h2>
+          <p class="sub" style="margin:0 0 10px">Paste notes as they were typed in the room. AI pulls out decisions and actions with owners and dates; you check them before they reach the log.</p>
+          <label class="muted" for="notesIn" style="font-size:12px">Meeting notes (example from the Atlas checkpoint, 1 Dec)</label>
+          <textarea id="notesIn" rows="9"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn ai" id="minutesBtn" type="button">Extract decisions and actions</button></div>
+          <div class="ai-box" id="minutesBox" hidden><div class="ai-head"><span>Proposed minutes · check before logging</span></div><div id="minutesOut"></div><div class="ai-note" id="minutesNote"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ACTIONS ============ -->
+    <section class="view" id="v-actions" hidden>
+      <div class="topline"><div><h1>Decisions &amp; actions</h1><p class="sub">Every decision and action from every forum, with an owner and a date. Anything past due is flagged automatically and opens Monday's priority review.</p></div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Ref</th><th>Decision / action</th><th>Initiative</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead>
+          <tbody id="actBody"></tbody>
+        </table>
+      </div>
+      <div class="ai-box" id="chaseBox" hidden><div class="ai-head"><span>Draft reminder · send it yourself</span><button class="btn" id="chaseCopy" type="button">Copy</button></div><div class="ai-out" id="chaseOut"></div><div class="ai-note" id="chaseNote"></div><div class="sendbar" data-send="chase"></div></div>
+    </section>
+
+    <!-- ============ RHYTHM ============ -->
+    <section class="view" id="v-rhythm" hidden>
+      <div class="topline"><div><h1>Operating rhythm</h1><p class="sub">December 2026. Papers go out three working days before each business review; minutes within 24–48 hours.</p></div></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend" style="margin-top:12px"><span style="--c:var(--muted)">Weekly</span><span style="--c:var(--wait)">Monthly business review</span><span style="--c:var(--gold)">Quarterly</span><span style="--c:var(--risk)">Project checkpoint</span></div>
+    </section>
+
+    <!-- ============ BUILD ============ -->
+    <section class="view" id="v-build" hidden>
+      <div class="topline"><div><h1>Built on Microsoft 365</h1><p class="sub">How this portal would run on tools the Group already licenses, with no programming: SharePoint for the data, Power Automate for the rules, Power Apps in Teams for the screens, Copilot for the drafting and Power BI for the CEO's dashboard.</p></div></div>
+      <div class="panel">
+        <h2>Architecture</h2>
+        <div class="arch">
+          <div class="layer"><span class="lk">Data</span><span class="tool">SharePoint Lists</span><span class="what">Initiatives, milestones, RAID, actions, meetings, approvals and KPIs on a private Executive Office site</span></div>
+          <div class="layer"><span class="lk">Rules</span><span class="tool">Power Automate</span><span class="what">Statuses from dates, overdue flags, reminders, the Friday update, approvals and the Monday brief</span></div>
+          <div class="layer"><span class="lk">App</span><span class="tool">Power Apps, pinned in Teams</span><span class="what">CEO desk, command centre, portfolio and project workspaces, on desktop and phone</span></div>
+          <div class="layer"><span class="lk">AI</span><span class="tool">Copilot Studio · Microsoft 365 Copilot · AI Builder</span><span class="what">"Ask the portfolio" agent, meeting recaps into actions, drafting of updates, briefs and reminders</span></div>
+          <div class="layer"><span class="lk">Insight</span><span class="tool">Power BI</span><span class="what">Business pulse, portfolio health and action ageing, embedded in Teams and on the CEO's phone</span></div>
+          <div class="layer"><span class="lk">Security</span><span class="tool">Permissions · sensitivity labels · data policies</span><span class="what">Need-to-know access; family and shareholder items on a separate restricted site</span></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Build plan · about five weeks, no code</h2>
+        <div class="phases">
+          <div><div class="wk">Week 1 · Data</div><ol><li>Private SharePoint site "Executive Office"</li><li>Lists: Initiatives, Milestones, RAID, Actions, Meetings, Approvals, KPIs</li><li>Colour status columns with conditional formatting</li><li>Views: "Needs CEO decision", "Overdue actions"</li></ol></div>
+          <div><div class="wk">Week 2 · App</div><ol><li>Power Apps: Start with Copilot, describe the app</li><li>Screens: CEO desk, portfolio, workspace, actions</li><li>Decision buttons write to the Actions list</li><li>Pin as a Teams tab and on mobile</li></ol></div>
+          <div><div class="wk">Week 3 · Rules</div><ol><li>Daily overdue check posts to the owner in Teams</li><li>Milestone slip turns the initiative amber</li><li>Friday update drafted, approved, then sent</li><li>Approvals as Teams cards</li></ol></div>
+          <div><div class="wk">Week 4 · AI</div><ol><li>Copilot Studio agent on the SharePoint site</li><li>Teams recap feeds the action log after review</li><li>Copilot in Word for briefs</li><li>Copilot in Excel for the business case</li></ol></div>
+          <div><div class="wk">Week 5 · Dashboard</div><ol><li>Power BI on the lists and ERP extracts</li><li>Pages: pulse, portfolio health, action ageing</li><li>Phone layout for the CEO</li><li>Monday 6:30 brief email</li></ol></div>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>In this demo</th><th>In Microsoft 365</th><th>Needs licence check</th></tr></thead>
+          <tbody>
+            <tr><td>Tracker, RAID, actions, milestones</td><td>SharePoint Lists</td><td>No</td></tr>
+            <tr><td>Status from dates, overdue flags</td><td>Power Automate scheduled flow</td><td>No (standard connectors)</td></tr>
+            <tr><td>Portal screens and CEO desk</td><td>Power Apps canvas app in Teams</td><td>No (standard connectors)</td></tr>
+            <tr><td>Ask the portfolio</td><td>Copilot Studio agent</td><td>Yes</td></tr>
+            <tr><td>Notes to minutes, drafting updates and reminders</td><td>Teams recap, AI Builder prompts, Copilot in Outlook and Word</td><td>Yes</td></tr>
+            <tr><td>Business case stress-test</td><td>Excel on SharePoint, Copilot in Excel</td><td>Copilot only</td></tr>
+            <tr><td>Business pulse</td><td>Power BI</td><td>Pro or E5 to share</td></tr>
+            <tr><td>Open in Gmail</td><td>Outlook draft via Power Automate</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Next improvements for the CEO desk</h2>
+        <div class="impr" id="imprList"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Send someone this explainer</h2>
+        <p class="sub" style="margin:0">Opens Gmail with a short explanation of how the portal works and how it would be built already filled in. Nothing is sent until you press Send.</p>
+        <div class="sendbar" data-send="explainer"></div>
+      </div>
+    </section>
+
+    <p class="foot">Demo portal for the Manager, Strategic Projects role. All names, numbers and businesses are invented. Demo date: Thursday 3 December 2026.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const TODAY = "2026-12-03";
+const KEY = "exo-portal-v2";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; };
+const fmtD = (iso) => { const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }); };
+const days = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
+
+function seed() {
+  return {
+    initiatives: [
+      { id: "EO-01", name: "Project Atlas: flagship boutique", biz: "Luxury Retail", owner: "MD Luxury Retail", status: "At risk", next: "Landlord design approval", due: "2026-12-11", decision: "", update: "Design approval 3 weeks late; parallel tender approved 1 Dec" },
+      { id: "EO-02", name: "ERP consolidation, phase 2", biz: "Group Finance", owner: "Group IT Director", status: "On track", next: "Entity 3 go-live", due: "2027-01-10", decision: "", update: "92% of user tests passed; cut-over plan signed off" },
+      { id: "EO-03", name: "Hotel refurbishment (120 keys)", biz: "Hospitality", owner: "GM Hospitality", status: "Overdue", next: "Revised cost-to-complete", due: "2026-11-20", decision: "", update: "Re-forecast not received; chased twice" },
+      { id: "EO-04", name: "Group procurement savings (AED 15m)", biz: "Group", owner: "Head of Procurement", status: "On track", next: "Wave 2 contracts", due: "2026-12-15", decision: "", update: "AED 6.1m secured vs 5.5m plan" },
+      { id: "EO-05", name: "Residential tower JV term sheet", biz: "Real Estate", owner: "MD Real Estate", status: "Waiting for decision", next: "Go / no-go on JV terms", due: "2026-12-03", decision: "Go / no-go on the 60:40 structure", update: "Options paper circulated 24 Nov", rec: "Go, with an exit clause if building permits slip beyond 12 months", cost: "Developer's exclusivity lapses on 10 Dec" },
+      { id: "EO-06", name: "Brand agency renewal (top-3 principal)", biz: "Distribution", owner: "MD Distribution", status: "At risk", next: "Renewal terms agreed", due: "2026-12-31", decision: "", update: "Principal asking for a higher minimum purchase" },
+      { id: "EO-07", name: "F&B 3-outlet rollout", biz: "F&B", owner: "Head of F&B", status: "On track", next: "Outlet 2 opening", due: "2027-02-01", decision: "", update: "Outlet 1 trading 6% above plan" },
+      { id: "EO-08", name: "Inventory working-capital release", biz: "Luxury Retail", owner: "Retail Finance Lead", status: "On track", next: "Q4 aged-stock clearance", due: "2026-12-20", decision: "", update: "AED 9m released YTD vs 12m target" },
+      { id: "EO-09", name: "Group CRM vendor selection", biz: "Group", owner: "Head of Digital", status: "Waiting for decision", next: "Vendor shortlist approval", due: "2026-12-08", decision: "Choose 1 of 2 shortlisted vendors", update: "Scored comparison ready", rec: "Vendor B: higher score on data residency and lower 5-year cost", cost: "Each week of delay pushes go-live past Q1" },
+    ],
+    ceo: {
+      meetings: [
+        { time: "09:00", t: "JV go / no-go", with: "MD Real Estate", init: "EO-05", prep: "Brief ready" },
+        { time: "11:30", t: "Monthly cash review", with: "CFO", init: "", prep: "Pack sent Tue" },
+        { time: "15:00", t: "Call: brand principal on Atlas design", with: "Brand principal, MD Luxury Retail", init: "EO-01", prep: "Brief ready" },
+      ],
+      commitments: [
+        { id: "C1", t: "Call the landlord's chairman about the design approval", who: "Landlord", dir: "owe", due: "2026-12-04", done: false },
+        { id: "C2", t: "Feedback on 2027 budget guidelines", who: "CFO", dir: "owe", due: "2026-12-02", done: false },
+        { id: "C3", t: "Speak at Hospitality town hall", who: "GM Hospitality", dir: "owe", due: "2026-12-14", done: false },
+        { id: "C4", t: "Revised hotel cost-to-complete", who: "GM Hospitality", dir: "wait", due: "2026-11-20", done: false },
+        { id: "C5", t: "2027 budget first cut", who: "CFO", dir: "wait", due: "2026-12-15", done: false },
+        { id: "C6", t: "Warehouse consolidation proposal", who: "COO", dir: "wait", due: "2026-12-18", done: false },
+      ],
+      approvals: [
+        { id: "AP-1", t: "Hotel kitchen equipment replacement", type: "Capex", amt: "AED 2.1m", by: "GM Hospitality", status: "Pending" },
+        { id: "AP-2", t: "Offer: Head of Data & Analytics", type: "Hire", amt: "Within approved band", by: "Group HR Director", status: "Pending" },
+        { id: "AP-3", t: "3-year logistics contract renewal", type: "Contract", amt: "AED 9.4m", by: "MD Distribution", status: "Pending" },
+      ],
+    },
+    milestones: [
+      { n: "Investment approval", owner: "CEO", plan: "2026-09-15", fc: "2026-09-15", done: true },
+      { n: "Lease signed (3% cap)", owner: "MD Real Estate", plan: "2026-10-30", fc: "2026-11-06", done: true },
+      { n: "Landlord design approval", owner: "Project Manager", plan: "2026-11-20", fc: "2026-12-11", done: false },
+      { n: "Fit-out contractor award", owner: "Head of Procurement", plan: "2026-12-15", fc: "2026-12-22", done: false },
+      { n: "Fit-out start", owner: "Project Manager", plan: "2027-01-04", fc: "2027-01-18", done: false, critical: true },
+      { n: "IT, security & POS installed", owner: "Group IT Director", plan: "2027-06-01", fc: "2027-06-15", done: false },
+      { n: "Team hired & trained", owner: "HR", plan: "2027-07-15", fc: "2027-07-15", done: false },
+      { n: "Opening stock in store", owner: "Merchandising", plan: "2027-08-10", fc: "2027-08-10", done: false },
+      { n: "Store opening = mall opening", owner: "MD Luxury Retail", plan: "2027-09-01", fc: "2027-09-01", done: false },
+    ],
+    raid: [
+      { id: "I1", type: "Issue", d: "Landlord design approval 3 weeks late; threatens fit-out start", impact: "High", owner: "Project Manager", act: "Parallel tender on pre-approval drawings; MD Real Estate escalates with landlord", status: "Open" },
+      { id: "R1", type: "Risk", d: "Mall opening slips 3–6 months while the rent-free period runs out", impact: "High", owner: "MD Real Estate", act: "Lease clause: rent starts at mall opening, not handover", status: "Closed" },
+      { id: "R2", type: "Risk", d: "Year-1 sales below the 80% ramp assumption", impact: "High", owner: "MD Luxury Retail", act: "Pre-opening client list; monthly sales vs ramp in business review", status: "Open" },
+      { id: "R3", type: "Risk", d: "Fit-out cost above AED 14m net", impact: "Medium", owner: "Project Manager", act: "Fixed-price contract; 8% contingency held centrally", status: "Open" },
+      { id: "A1", type: "Assumption", d: "Gross margin 38% (portfolio average), not 42% as submitted", impact: "High", owner: "Retail Finance Lead", act: "Track in monthly business review from opening", status: "Open" },
+      { id: "D1", type: "Dependency", d: "Brand principal approval of the boutique design", impact: "High", owner: "MD Luxury Retail", act: "Submitted 18 Nov; follow-up call booked", status: "Open" },
+      { id: "D2", type: "Dependency", d: "POS and CRM integration ready before soft launch", impact: "Medium", owner: "Group IT Director", act: "Added to ERP phase-2 plan; checkpoint in March", status: "Open" },
+    ],
+    actions: [
+      { ref: "A-29", t: "Send revised cost-to-complete for the hotel refurbishment", init: "EO-03", owner: "GM Hospitality", due: "2026-11-20", done: false },
+      { ref: "D-14", t: "Decision: tender Atlas fit-out on pre-approval drawings; no advance payment until design approval", init: "EO-01", owner: "CEO", due: "2026-12-01", done: true },
+      { ref: "A-31", t: "Escalate design approval with the landlord; confirm a new date", init: "EO-01", owner: "MD Real Estate", due: "2026-12-04", done: false },
+      { ref: "A-32", t: "Issue fit-out tender to 3 pre-qualified contractors", init: "EO-01", owner: "Head of Procurement", due: "2026-12-03", done: false },
+      { ref: "A-33", t: "Re-baseline the Atlas milestone plan; report in Friday update", init: "EO-01", owner: "Executive Office", due: "2026-12-04", done: false },
+      { ref: "A-34", t: "Confirm brand principal sign-off of the boutique design", init: "EO-01", owner: "MD Luxury Retail", due: "2026-12-02", done: false },
+      { ref: "A-30", t: "Circulate JV options paper with three structures", init: "EO-05", owner: "MD Real Estate", due: "2026-11-24", done: true },
+      { ref: "A-35", t: "Score both CRM vendors on cost, fit and data residency", init: "EO-09", owner: "Head of Digital", due: "2026-12-07", done: false },
+    ],
+    nextRef: 36,
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); };
+const SCLS = { "On track": "s-ok", "At risk": "s-risk", "Overdue": "s-bad", "Waiting for decision": "s-wait", "Done": "s-done", "Open": "s-risk", "Closed": "s-done" };
+const pill = (s) => el("span", { class: "pill " + (SCLS[s] || "s-done"), text: s });
+const actStatus = (a) => a.done ? "Done" : (a.due < TODAY ? "Overdue" : (a.due === TODAY ? "Due today" : "Open"));
+const actPill = (a) => { const s = actStatus(a); return el("span", { class: "pill " + ({ Done: "s-done", Overdue: "s-bad", "Due today": "s-risk", Open: "s-wait" })[s], text: s }); };
+
+/* ---------- Atlas schedule rules ---------- */
+const OPEN_FLOAT = 42; // days of float to opening in the baseline plan
+function atlasFloat() { const c = S.milestones.find((m) => m.critical); return OPEN_FLOAT - Math.max(0, days(c.plan, c.fc)); }
+function msStatus(m) { if (m.done) return "Done"; const slip = days(m.plan, m.fc); if (slip <= 0) return "On track"; return m.fc < TODAY ? "Overdue" : "At risk"; }
+function atlasHealth() { const f = atlasFloat(); if (f < 21) return "Overdue"; if (S.milestones.some((m) => !m.done && days(m.plan, m.fc) > 0)) return "At risk"; return "On track"; }
+function syncAtlas() { const a = S.initiatives.find((i) => i.id === "EO-01"); const h = atlasHealth(); a.status = h === "Overdue" ? "Overdue" : h; }
+
+/* ---------- Business case ---------- */
+const SALES = [48, 55, 60, 63, 66];
+function model(p) {
+  const r = p.ramp / 100, ramp = [r, (1 + r) / 2, 1, 1, 1], g = p.gm / 100, e = p.esc / 100;
+  const cfs = [-(18 - p.land + 12)];
+  for (let t = 0; t < 5; t++) { const s = SALES[t] * ramp[t]; cfs.push(s * g - 5 * Math.pow(1 + e, t) - 3 * Math.pow(1.03, t) - 0.05 * s - p.cann * g); }
+  const npv = cfs.reduce((a, x, i) => a + x / Math.pow(1.1, i), 0);
+  let cum = 0, pb = null; const cumArr = [];
+  cfs.forEach((x, i) => { const prev = cum; cum += x; cumArr.push(cum); if (pb === null && i > 0 && prev < 0 && cum >= 0) pb = i - 1 - prev / x; });
+  return { npv, pb, cum: cumArr, y1: cfs[1] };
+}
+const P_BASE = { ramp: 100, gm: 42, esc: 0, cann: 0, land: 0 };
+const P_TEST = { ramp: 80, gm: 38, esc: 5, cann: 3, land: 0 };
+const P_COND = { ramp: 80, gm: 38, esc: 3, cann: 3, land: 4 };
+let P = { ...P_TEST };
+
+/* ---------- Rendering ---------- */
+function renderHome() {
+  $("#todayLbl").textContent = "Today · Thu 3 Dec 2026";
+  const c = (s) => S.initiatives.filter((i) => i.status === s).length;
+  const overdueActs = S.actions.filter((a) => actStatus(a) === "Overdue").length;
+  const stats = [["On track", c("On track"), "s-ok", "initiatives", "#portfolio"], ["At risk", c("At risk"), "s-risk", "initiatives", "#portfolio"], ["Waiting for decision", c("Waiting for decision"), "s-wait", "need the CEO", "#portfolio"], ["Overdue", c("Overdue") + overdueActs, "s-bad", `${c("Overdue")} initiative · ${overdueActs} actions`, "#actions"]];
+  $("#homeStats").replaceChildren(...stats.map(([l, n, cls, d, href]) => {
+    const b = el("button", { class: "stat", type: "button", onclick: () => { location.hash = href; } }, el("span", { class: "n " + cls.replace("s-", "c-"), text: String(n) }), el("span", {}, el("div", { class: "l", text: l }), el("div", { class: "d", text: d })));
+    return b;
+  }));
+  const dec = S.initiatives.filter((i) => i.status === "Waiting for decision" || i.decision);
+  $("#homeDecisions").replaceChildren(...(dec.length ? dec.map((i) => el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: i.decision || i.next }), el("div", { class: "m", text: `${i.name} · ${i.owner}` })), el("div", { class: "mono " + (i.due <= TODAY ? "c-bad" : ""), text: i.due <= TODAY ? "Due today" : "by " + fmtD(i.due) }))) : [el("p", { class: "muted", text: "Nothing is waiting on the CEO." })]));
+  const warn = [];
+  const f = atlasFloat();
+  warn.push({ t: `Atlas: ${Math.round(f / 7)} weeks of margin left before opening`, m: "Design approval slipped; fit-out start now forecast 18 Jan", s: atlasHealth() });
+  S.actions.filter((a) => actStatus(a) === "Overdue").forEach((a) => warn.push({ t: `${a.ref} overdue by ${days(a.due, TODAY)} day${days(a.due, TODAY) === 1 ? "" : "s"}`, m: `${a.t} · ${a.owner}`, s: "Overdue" }));
+  S.initiatives.filter((i) => i.status === "At risk" && i.id !== "EO-01").forEach((i) => warn.push({ t: i.name, m: i.update, s: "At risk" }));
+  $("#homeWarnings").replaceChildren(...warn.map((w) => el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: w.t }), el("div", { class: "m", text: w.m })), pill(w.s))));
+}
+
+function renderPortfolio() {
+  const sel = $("#bizFilter");
+  if (!sel.options.length) { sel.append(el("option", { value: "", text: "All businesses" }), ...[...new Set(S.initiatives.map((i) => i.biz))].map((b) => el("option", { value: b, text: b }))); sel.onchange = renderPortfolio; }
+  const f = sel.value;
+  const order = { "Waiting for decision": 0, Overdue: 1, "At risk": 2, "On track": 3, Done: 4 };
+  const rows = S.initiatives.filter((i) => !f || i.biz === f).sort((a, b) => order[a.status] - order[b.status]);
+  $("#trackerBody").replaceChildren(...rows.map((i) => {
+    const s = el("select", { "aria-label": "Status of " + i.name, id: "st-" + i.id });
+    ["On track", "At risk", "Overdue", "Waiting for decision", "Done"].forEach((o) => { const op = el("option", { value: o, text: o }); if (o === i.status) op.selected = true; s.append(op); });
+    s.onchange = () => { i.status = s.value; save(); renderAll(); toast(`${i.id} set to ${s.value}`); };
+    if (i.id === "EO-01") { s.disabled = true; s.title = "Calculated from the Atlas milestone plan"; }
+    return el("tr", {}, el("td", {}, el("div", { style: "font-weight:600", text: i.name }), el("div", { class: "muted", style: "font-size:12.5px", text: i.update })), el("td", { text: i.biz }), el("td", { text: i.owner }), el("td", {}, pill(i.status), el("div", { style: "margin-top:6px" }, s)), el("td", { text: i.next }), el("td", { class: "num " + (i.due < TODAY && i.status !== "Done" ? "c-bad" : ""), text: fmtD(i.due) }), el("td", { text: i.decision || "—" }));
+  }));
+}
+
+function renderAtlas() {
+  syncAtlas();
+  const h = atlasHealth(), f = atlasFloat();
+  $("#atlasStatus").replaceChildren(pill(h));
+  const next = S.milestones.find((m) => !m.done);
+  const m = model(P_COND);
+  const st = [["Margin before opening", `${f} days`, f < 21 ? "c-bad" : f < 42 ? "c-risk" : "c-ok", "Baseline: 42 days"], ["Next milestone", fmtD(next.fc), "", next.n], ["NPV with conditions", `AED ${m.npv.toFixed(1)}m`, "", "Tested case: AED 0.5m"], ["Open RAID items", String(S.raid.filter((r) => r.status === "Open").length), "", `${S.raid.filter((r) => r.status === "Open" && r.impact === "High").length} high impact`]];
+  $("#atlasStats").replaceChildren(...st.map(([l, v, c, d]) => el("div", { class: "panel" }, el("h3", { text: l }), el("div", { class: "big " + c, text: v }), el("div", { class: "muted", style: "font-size:12.5px", text: d }))));
+  // gantt
+  const svg = $("#gantt"), W = 760, rowH = 34, top = 28, left = 200, right = 20, n = S.milestones.length, H = top + n * rowH + 10;
+  const d0 = new Date("2026-09-01T00:00:00"), d1 = new Date("2027-09-30T00:00:00");
+  const X = (iso) => left + ((new Date(iso + "T00:00:00") - d0) / (d1 - d0)) * (W - left - right);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const NS = "http://www.w3.org/2000/svg"; const s = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  svg.replaceChildren();
+  for (let mo = 0; mo <= 12; mo++) { const d = new Date(2026, 8 + mo, 1); const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; const x = X(iso); svg.append(s("line", { x1: x, x2: x, y1: top - 6, y2: H - 6, stroke: "var(--line)" })); const tx = s("text", { x: x + 3, y: 14 }); tx.textContent = d.toLocaleDateString("en-GB", { month: "short" }) + (d.getMonth() === 0 ? " '27" : ""); svg.append(tx); }
+  const tx0 = X(TODAY); svg.append(s("line", { x1: tx0, x2: tx0, y1: top - 10, y2: H - 6, stroke: "var(--gold)", "stroke-width": 2, "stroke-dasharray": "4 3" }));
+  S.milestones.forEach((ms, i) => {
+    const y = top + i * rowH + rowH / 2;
+    const lab = s("text", { x: 0, y: y + 4, style: "fill:var(--fg);font-size:12px" }); lab.textContent = ms.n; svg.append(lab);
+    const xp = X(ms.plan), xf = X(ms.fc);
+    if (xf - xp > 1) svg.append(s("line", { x1: xp, x2: xf, y1: y, y2: y, stroke: "var(--risk)", "stroke-width": 4 }));
+    svg.append(s("circle", { cx: xp, cy: y, r: 6, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 2 }));
+    const st = msStatus(ms);
+    svg.append(s("circle", { cx: xf, cy: y, r: 6, fill: st === "Done" ? "var(--done)" : st === "On track" ? "var(--ok)" : st === "Overdue" ? "var(--bad)" : "var(--risk)" }));
+  });
+  $("#msBody").replaceChildren(...S.milestones.map((ms, i) => {
+    const inp = el("input", { type: "date", value: ms.fc, id: "fc-" + i, "aria-label": "Forecast date for " + ms.n });
+    if (ms.done) inp.disabled = true;
+    inp.onchange = () => { if (!inp.value) return; ms.fc = inp.value; save(); renderAll(); toast("Forecast updated; margin recalculated"); };
+    const slip = days(ms.plan, ms.fc);
+    return el("tr", {}, el("td", { style: "font-weight:600", text: ms.n + (ms.critical ? "  (critical path)" : "") }), el("td", { text: ms.owner }), el("td", { class: "num", text: fmtD(ms.plan) }), el("td", {}, inp), el("td", { class: "num " + (slip > 0 ? "c-risk" : ""), text: slip > 0 ? `+${slip} d` : "—" }), el("td", {}, pill(msStatus(ms))));
+  }));
+  // RAID
+  $("#raidBody").replaceChildren(...S.raid.map((r) => el("tr", {}, el("td", { class: "num", text: r.id }), el("td", { text: r.type }), el("td", { text: r.d }), el("td", { class: r.impact === "High" ? "c-bad" : "", style: "font-weight:600", text: r.impact }), el("td", { text: r.owner }), el("td", { text: r.act }), el("td", {}, pill(r.status)))));
+  renderCase();
+}
+
+function renderCase() {
+  const ids = { ramp: ["sRamp", "oRamp", (v) => v + "%"], gm: ["sGm", "oGm", (v) => v + "%"], esc: ["sEsc", "oEsc", (v) => v + "%"], cann: ["sCann", "oCann", (v) => Number(v).toFixed(1)], land: ["sLand", "oLand", (v) => Number(v).toFixed(1)] };
+  for (const [k, [sid, oid, fmt]] of Object.entries(ids)) { const sl = $("#" + sid); sl.value = P[k]; $("#" + oid).textContent = fmt(P[k]); sl.oninput = () => { P[k] = Number(sl.value); renderCase(); }; }
+  const b = model(P_BASE), t = model(P_TEST), y = model(P);
+  const card = (lab, r, cls) => el("div", { class: cls || "" }, el("div", { class: "lab", text: lab }), el("div", { class: "big", style: "font-size:22px", text: `AED ${r.npv.toFixed(1)}m` }), el("div", { class: "mono muted", text: "Payback " + (r.pb == null ? "> 5 yrs" : r.pb.toFixed(1) + " yrs") }));
+  $("#scen").replaceChildren(card("Submitted", b), card("Tested", t), card("Your scenario", y, "you"));
+  // cumulative chart
+  const svg = $("#cumChart"), W = 420, H = 210, L = 44, R = 10, T = 12, B = 26;
+  const all = [...b.cum, ...t.cum, ...y.cum]; const lo = Math.min(-35, Math.floor(Math.min(...all) / 10) * 10), hi = Math.max(40, Math.ceil(Math.max(...all) / 10) * 10);
+  const X = (i) => L + (i / 5) * (W - L - R), Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const NS = "http://www.w3.org/2000/svg"; const s = (tg, a) => { const e = document.createElementNS(NS, tg); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", "100%"); svg.style.maxWidth = W + "px"; svg.replaceChildren();
+  for (let v = lo; v <= hi; v += 10) { svg.append(s("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--muted)" : "var(--line)", "stroke-width": v === 0 ? 1.2 : 1 })); const tx = s("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }); tx.textContent = v; svg.append(tx); }
+  for (let i = 0; i <= 5; i++) { const tx = s("text", { x: X(i), y: H - 8, "text-anchor": "middle" }); tx.textContent = "Y" + i; svg.append(tx); }
+  [[b, "var(--muted)", 1.5], [t, "var(--bad)", 1.5], [y, "var(--navy)", 3]].forEach(([r, c, w]) => {
+    svg.append(s("polyline", { points: r.cum.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: c, "stroke-width": w }));
+    svg.append(s("circle", { cx: X(5), cy: Y(r.cum[5]), r: 3.5, fill: c }));
+  });
+  const v = $("#verdict");
+  v.className = y.npv < 1 ? "c-bad" : y.npv < 5 ? "c-risk" : "c-ok";
+  v.textContent = y.npv < 1 ? "Barely clears the 10% hurdle. Approval would need conditions." : y.npv < 5 ? "Clears the hurdle with a thin margin. Track ramp-up and margin monthly." : "Clears the hurdle comfortably under these assumptions.";
+}
+
+function renderActions() {
+  const sorted = [...S.actions].sort((a, b) => (a.done - b.done) || a.due.localeCompare(b.due));
+  $("#actBody").replaceChildren(...sorted.map((a) => {
+    const init = S.initiatives.find((i) => i.id === a.init);
+    const done = el("button", { class: "btn", type: "button", text: a.done ? "Reopen" : "Mark done", onclick: () => { a.done = !a.done; save(); renderAll(); toast(a.done ? `${a.ref} marked done` : `${a.ref} reopened`); } });
+    const chase = actStatus(a) === "Overdue" ? el("button", { class: "btn ai", type: "button", text: "Draft reminder", onclick: () => chaseDraft(a) }) : null;
+    return el("tr", {}, el("td", { class: "num", text: a.ref }), el("td", { text: a.t }), el("td", { text: init ? init.name : "" }), el("td", { text: a.owner }), el("td", { class: "num", text: fmtD(a.due) }), el("td", {}, actPill(a)), el("td", {}, el("div", { class: "row", style: "flex-wrap:nowrap" }, done, chase)));
+  }));
+  const n = S.actions.filter((a) => actStatus(a) === "Overdue").length; const b = $("#navOverdue"); b.hidden = !n; b.textContent = n;
+}
+
+function renderRhythm() {
+  const ev = {
+    "2026-12-01": [["Atlas checkpoint", "project"]], "2026-12-08": [["Business review · Luxury Retail", "monthly"]], "2026-12-09": [["Business review · Real Estate", "monthly"]],
+    "2026-12-10": [["Business review · Hospitality", "monthly"]], "2026-12-15": [["Atlas checkpoint", "project"], ["Business review · Distribution", "monthly"]],
+    "2026-12-16": [["Business review · F&B", "monthly"]], "2026-12-21": [["Q4 strategic review (half day)", "quarterly"]], "2026-12-22": [["Papers due: 2027 budget", "quarterly"]],
+  };
+  const cal = $("#cal"); cal.replaceChildren(...["Mon", "Tue", "Wed", "Thu", "Fri"].map((d) => el("div", { class: "dh", text: d })));
+  const start = new Date("2026-11-30T00:00:00");
+  for (let w = 0; w < 4; w++) for (let d = 0; d < 5; d++) {
+    const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d);
+    const iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    const items = [];
+    if (d === 0) items.push(["Priority review · 45 min", "weekly"]);
+    if (d === 4) items.push(["Friday update to CEO", "weekly"]);
+    (ev[iso] || []).forEach((e) => items.push(e));
+    cal.append(el("div", { class: "day" + (iso === TODAY ? " is-today" : "") }, el("div", { class: "dn", text: dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + (iso === TODAY ? " · today" : "") }), ...items.map(([t, c]) => el("div", { class: "ev " + c, text: t }))));
+  }
+}
+
+/* ---------- CEO desk ---------- */
+const PULSE = [
+  { b: "Luxury Retail", rev: 612, bud: 590, m: [48, 51, 55, 52, 54, 57, 53, 55, 58, 61, 68] },
+  { b: "Real Estate", rev: 284, bud: 300, m: [27, 26, 25, 27, 26, 25, 24, 26, 25, 27, 26] },
+  { b: "Hospitality", rev: 176, bud: 192, m: [19, 18, 17, 15, 14, 12, 12, 13, 16, 19, 21] },
+  { b: "Distribution", rev: 455, bud: 462, m: [40, 41, 42, 40, 41, 42, 41, 42, 41, 42, 43] },
+  { b: "F&B", rev: 64, bud: 60, m: [5, 5, 5.5, 5.5, 6, 5.5, 5.5, 6, 6, 6.5, 7] },
+];
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function logAction(t, init, owner, due, done) { const ref = (t.startsWith("Decision") ? "D-" : "A-") + S.nextRef++; S.actions.push({ ref, t, init, owner, due, done }); return ref; }
+function decide(i, kind) {
+  if (kind === "approve") { const ref = logAction("Decision: " + (i.rec || i.decision), i.id, "CEO", TODAY, true); logAction("Implement: " + (i.rec || i.decision), i.id, i.owner, addDays(TODAY, 7), false); i.status = "On track"; i.update = `Decided 3 Dec (${ref}): ${i.rec || i.decision}`; i.decision = ""; toast(`${ref} logged; ${i.owner} has an action`); }
+  if (kind === "defer") { i.due = addDays(i.due < TODAY ? TODAY : i.due, 7); i.update = "Decision deferred one week by the CEO"; toast("Deferred one week"); }
+  if (kind === "info") { const ref = logAction("Provide more information for decision: " + i.decision, i.id, i.owner, addDays(TODAY, 3), false); i.update = "CEO asked for more information (" + ref + ")"; toast(`${ref} sent to ${i.owner}`); }
+  save(); renderAll();
+}
+function renderCeo() {
+  $("#ceoMeetings").replaceChildren(...S.ceo.meetings.map((m) => {
+    const brief = m.init ? el("button", { class: "btn ai", type: "button", text: "Brief", onclick: () => { location.hash = "meetings"; $("#briefSel").value = m.init; $("#briefBtn").click(); } }) : el("span", { class: "pill s-done", text: m.prep });
+    return el("div", { class: "meet" }, el("div", { class: "time", text: m.time }), el("div", {}, el("div", { class: "t", style: "font-weight:600", text: m.t }), el("div", { class: "m muted", style: "font-size:12.5px", text: `With ${m.with}` + (m.init ? ` · ${m.prep}` : "") })), brief);
+  }));
+  const ap = S.ceo.approvals;
+  $("#ceoApprovals").replaceChildren(...ap.map((a) => {
+    const btns = a.status === "Pending" ? el("div", { class: "row", style: "flex-wrap:nowrap" },
+      el("button", { class: "btn primary", type: "button", text: "Approve", onclick: () => { a.status = "Approved"; logAction(`Decision: approved ${a.t} (${a.amt})`, "", "CEO", TODAY, true); save(); renderAll(); toast(`${a.id} approved and logged`); } }),
+      el("button", { class: "btn", type: "button", text: "Return", onclick: () => { a.status = "Returned"; logAction(`Return ${a.t} with questions`, "", a.by, addDays(TODAY, 3), false); save(); renderAll(); toast(`${a.id} returned to ${a.by}`); } })) : el("span", { class: "pill " + (a.status === "Approved" ? "s-ok" : "s-risk"), text: a.status });
+    return el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: a.t }), el("div", { class: "m", text: `${a.type} · ${a.amt} · from ${a.by}` })), btns);
+  }));
+  const dec = S.initiatives.filter((i) => i.decision);
+  $("#ceoDecisions").replaceChildren(...(dec.length ? dec.map((i) => el("div", { class: "dec" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("span", { style: "font-weight:600", text: i.decision }), el("span", { class: "mono " + (i.due <= TODAY ? "c-bad" : ""), text: i.due <= TODAY ? "Due today" : "by " + fmtD(i.due) })),
+    el("div", { class: "muted", style: "font-size:12.5px", text: `${i.name} · ${i.owner}` }),
+    i.rec ? el("div", { class: "rec" }, el("strong", { text: "Recommended: " }), document.createTextNode(i.rec)) : null,
+    i.cost ? el("div", { class: "cost", text: "If it waits: " + i.cost }) : null,
+    el("div", { class: "row", style: "margin-top:4px" },
+      el("button", { class: "btn primary", type: "button", text: "Approve recommendation", onclick: () => decide(i, "approve") }),
+      el("button", { class: "btn", type: "button", text: "Defer a week", onclick: () => decide(i, "defer") }),
+      el("button", { class: "btn", type: "button", text: "Ask for more", onclick: () => decide(i, "info") })))) : [el("p", { class: "muted", text: "No decisions are waiting on you." })]));
+  const com = (dir) => S.ceo.commitments.filter((c) => c.dir === dir).sort((a, b) => a.done - b.done || a.due.localeCompare(b.due)).map((c) => {
+    const cb = el("input", { type: "checkbox", id: "cm-" + c.id, "aria-label": "Done: " + c.t }); cb.checked = c.done;
+    cb.onchange = () => { c.done = cb.checked; save(); renderCeo(); };
+    const late = !c.done && c.due < TODAY;
+    return el("div", { class: "chk" + (c.done ? " done" : "") }, cb, el("div", {}, el("div", { class: "t", text: c.t }), el("div", { class: "muted", style: "font-size:12.5px", text: (dir === "owe" ? "To " : "From ") + c.who })), el("span", { class: "mono " + (late ? "c-bad" : ""), text: late ? `${days(c.due, TODAY)} d late` : fmtD(c.due) }));
+  });
+  $("#ceoOwe").replaceChildren(...com("owe"));
+  $("#ceoWait").replaceChildren(...com("wait"));
+  const NS = "http://www.w3.org/2000/svg";
+  $("#ceoPulse").replaceChildren(...PULSE.map((p) => {
+    const v = (p.rev / p.bud - 1) * 100, cls = v >= 0 ? "c-ok" : v > -5 ? "c-risk" : "c-bad";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 110 36"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+    const lo = Math.min(...p.m), hi = Math.max(...p.m), pts = p.m.map((y, i) => [5 + i * 10, 31 - ((y - lo) / ((hi - lo) || 1)) * 26]);
+    const area = document.createElementNS(NS, "polygon"); area.setAttribute("points", `5,33 ${pts.map((q) => q.join(",")).join(" ")} 105,33`); area.setAttribute("fill", "var(--surface-2)"); svg.append(area);
+    const line = document.createElementNS(NS, "polyline"); line.setAttribute("points", pts.map((q) => q.join(",")).join(" ")); line.setAttribute("fill", "none"); line.setAttribute("stroke", "var(--navy)"); line.setAttribute("stroke-width", "1.5"); line.setAttribute("vector-effect", "non-scaling-stroke"); svg.append(line);
+    const dot = document.createElementNS(NS, "circle"); const last = pts[pts.length - 1]; dot.setAttribute("cx", last[0]); dot.setAttribute("cy", last[1]); dot.setAttribute("r", "2.5"); dot.setAttribute("fill", "var(--gold)"); svg.append(dot);
+    return el("div", {}, el("div", { class: "bn", text: p.b }), el("div", { class: "big", style: "font-size:22px", text: String(p.rev) }), el("div", { class: "var " + cls, text: `${v >= 0 ? "+" : ""}${v.toFixed(1)}% vs budget ${p.bud}` }), svg);
+  }));
+}
+
+const IMPR = [
+  ["Live", "Decision queue", "Recommendation, deadline and cost of waiting; decided in one click and logged"],
+  ["Live", "Today's meetings with briefs", "Each meeting links to a one-page brief built from the latest data"],
+  ["Live", "Promises both ways", "What the CEO owes others and what he is waiting for, with late items in red"],
+  ["Live", "Approvals inbox", "Capex, senior hires and contracts above threshold; approve or return"],
+  ["Live", "Business pulse", "Revenue vs budget by business with the monthly trend"],
+  ["Live", "Restricted family and shareholder area", "Separate site; never shown here or read by AI"],
+  ["Next", "Monday 6:30 one-page brief", "Scheduled flow emails decisions due, overdue items and the day's meetings"],
+  ["Next", "Board and shareholder calendar", "Paper deadlines with reminders to owners three days ahead"],
+  ["Next", "One-to-ones with each MD", "Open asks and notes per business head before each meeting"],
+  ["Next", "Group risk heat map", "Top risks from every RAID log on one impact-by-likelihood grid"],
+  ["Next", "Investment pipeline", "Deals and capex by stage gate, with the next decision date"],
+  ["Next", "Exceptions only on his phone", "Alerts only for red items and decisions due within 48 hours"],
+];
+function renderBuild() { $("#imprList").replaceChildren(...IMPR.map(([tag, t, h]) => el("div", {}, el("div", { class: "tag", style: tag === "Next" ? "color:var(--wait)" : "", text: tag === "Live" ? "In this demo" : "Next" }), el("div", { class: "t", text: t }), el("div", { class: "h", text: h })))); }
+
+function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
+
+/* ---------- Routing ---------- */
+const VIEWS = ["ceo", "home", "portfolio", "atlas", "meetings", "actions", "rhythm", "build"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ceo";
+  VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
+  $$("#nav a").forEach((a) => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+$$("#atlasTabs button").forEach((b) => b.addEventListener("click", () => {
+  $$("#atlasTabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  $$("#v-atlas [data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+}));
+$("#setBase").onclick = () => { P = { ...P_BASE }; renderCase(); };
+$("#setTest").onclick = () => { P = { ...P_TEST }; renderCase(); };
+$("#setCond").onclick = () => { P = { ...P_COND }; renderCase(); };
+$("#resetBtn").onclick = () => { S = seed(); P = { ...P_TEST }; renderAll(); toast("Demo data reset"); };
+
+/* ---------- AI ---------- */
+async function callAI(prompt, json, signal) {
+  let r;
+  try { r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt, json }), signal }); }
+  catch (e) { throw { code: e && e.name === "AbortError" ? "cancelled" : "upstream_error" }; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw { code: d.code === "not_configured" ? "not_granted" : (d.code || "upstream_error") };
+  return String(d.text || "");
+}
+function looseJSON(t) {
+  try { return JSON.parse(t); } catch {}
+  const f = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) { try { return JSON.parse(f[1]); } catch {} }
+  const a = Math.min(...["{", "["].map((c) => { const i = t.indexOf(c); return i < 0 ? Infinity : i; })), b = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  if (a !== Infinity && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
+  throw { code: "invalid_json" };
+}
+function makeSample() {
+  const f = async (prompt, opts = {}) => { const text = await callAI(prompt, false, opts.signal); if (opts.onText) opts.onText({ text, delta: text }); return { text }; };
+  f.json = async (prompt, opts = {}) => looseJSON(await callAI(prompt, true, opts.signal));
+  return f;
+}
+let samplePromise = fetch("/api/ai").then((r) => (r.ok ? r.json() : {})).then((d) => (d && d.enabled ? makeSample() : null)).catch(() => null);
+const ctx = () => JSON.stringify({ today: TODAY, initiatives: S.initiatives, atlas_milestones: S.milestones.map((m) => ({ ...m, status: msStatus(m), slip_days: days(m.plan, m.fc) })), atlas_margin_before_opening_days: atlasFloat(), atlas_raid: S.raid, actions: S.actions.map((a) => ({ ...a, status: actStatus(a) })) });
+const STYLE = "Write in plain English for a busy CEO of a family-owned group. Plain text only: no markdown, no asterisks, no headings with #. Use '- ' for bullets. Be specific: names of initiatives, owners, dates, numbers. Never invent facts that are not in the data.";
+const ERR = { not_granted: "AI is switched off for this page. Showing an example of what it produces.", sampling_disabled: "AI isn't available on this account. Showing an example of what it produces.", rate_limited: "Too many requests just now. Try again in a minute.", refused: "AI declined this request. Try rephrasing it.", session_expired: "Your session expired. Sign in again to use AI." };
+async function runAI({ box, out, note, stop, prompt, fallback, tier, copyBtn }) {
+  const sample = await samplePromise;
+  $(box).hidden = false; const o = $(out), n = $(note); n.textContent = "";
+  if (copyBtn) $(copyBtn).onclick = () => copyText(o.textContent);
+  if (!sample) { o.textContent = fallback; n.textContent = "Example output. Live AI drafting switches on once an API key is added to the server."; return; }
+  const ctl = new AbortController(); const sb = stop ? $(stop) : null;
+  if (sb) { sb.hidden = false; sb.onclick = () => ctl.abort(); }
+  o.textContent = "Thinking…";
+  try { await sample(prompt, { signal: ctl.signal, modelTier: tier || "default", onText: ({ text }) => { o.textContent = text; } }); n.textContent = "Generated from the portal's current data. Review before using."; }
+  catch (e) { if (e.code === "cancelled") { o.textContent = e.text || ""; n.textContent = "Stopped."; } else if (e.code === "not_granted" || e.code === "sampling_disabled") { o.textContent = fallback; n.textContent = ERR[e.code]; } else { o.textContent = e.text || ""; n.textContent = ERR[e.code] || "Something went wrong reaching AI. Try again."; } }
+  finally { if (sb) sb.hidden = true; }
+}
+function copyText(t) { try { navigator.clipboard.writeText(t).then(() => toast("Copied"), () => toast("Select the text to copy it")); } catch { toast("Select the text to copy it"); } }
+
+// Ask the portfolio
+const ask = (q) => { if (!q.trim()) return; runAI({ box: "#askBox", out: "#askOut", note: "#askNote", stop: "#askStop", prompt: `You are the Executive Office analyst. Answer the CEO's question using ONLY this portfolio data (JSON). ${STYLE} Keep it under 150 words.\n\nQuestion: ${q}\n\nData:\n${ctx()}`, fallback: "- Residential tower JV: go / no-go on the 60:40 structure is due today. If it waits, the developer's exclusivity window runs out (options paper sent 24 Nov).\n- Group CRM: choose 1 of 2 shortlisted vendors by 8 Dec. A week's delay pushes the go-live past Q1.\n- Also on your desk: two overdue actions (hotel cost-to-complete, 13 days late; brand principal sign-off for Atlas, 1 day late)." }); };
+$$("#askChips .chip").forEach((c) => c.addEventListener("click", () => { $("#askInput").value = c.textContent; ask(c.textContent); }));
+$("#askBtn").onclick = () => ask($("#askInput").value);
+$("#askInput").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(e.target.value); });
+
+// Weekly update
+$("#weeklyBtn").onclick = () => runAI({ box: "#weeklyBox", out: "#weeklyOut", note: "#weeklyNote", stop: "#weeklyStop", copyBtn: "#weeklyCopy", prompt: `Draft the Executive Office's Friday update to the CEO for the week ending Fri 4 Dec 2026, from this data. ${STYLE} Use exactly four sections in this order, each a label line then bullets: NEEDS YOUR DECISION, AT RISK, OVERDUE, ON TRACK. One line per initiative or action. Under 220 words. It must be readable in 90 seconds.\n\nData:\n${ctx()}`, fallback: "NEEDS YOUR DECISION\n- Residential tower JV: go / no-go on the 60:40 structure (was due 3 Dec).\n- Group CRM: choose 1 of 2 shortlisted vendors by 8 Dec.\n\nAT RISK\n- Project Atlas: design approval now 11 Dec (3 weeks late). Parallel tender issued; margin before opening down to 4 weeks.\n- Brand agency renewal: principal pushing a higher minimum purchase; terms due 31 Dec.\n\nOVERDUE\n- Hotel refurbishment: revised cost-to-complete 13 days late (GM Hospitality). On Monday's agenda.\n- A-34: brand principal design sign-off for Atlas, 1 day late (MD Luxury Retail).\n\nON TRACK\n- Procurement savings: AED 6.1m secured vs 5.5m plan.\n- ERP phase 2: 92% of user tests passed; entity 3 live 10 Jan.\n- F&B outlet 1 trading 6% above plan; inventory release AED 9m of 12m." });
+
+// Business case challenge
+$("#challengeBtn").onclick = () => { const y = model(P); runAI({ box: "#challengeBox", out: "#challengeOut", note: "#challengeNote", stop: "#challengeStop", prompt: `You are reviewing a retail store investment case for a CEO. Fixed inputs: AED 18m fit-out less landlord contribution, AED 12m opening inventory, year-1 rent AED 5m, staff AED 3m growing 3%, other opex 5% of sales, 10% hurdle, submitted sales AED 48m rising to 66m by year 5. Current assumptions: year-1 sales at ${P.ramp}% of steady state, gross margin ${P.gm}% (portfolio average 38%), rent escalation ${P.esc}% a year (draft lease 5%), cannibalisation AED ${P.cann}m sales a year, landlord contribution AED ${P.land}m. Result: NPV AED ${y.npv.toFixed(1)}m, payback ${y.pb == null ? "over 5" : y.pb.toFixed(1)} years. ${STYLE} Give: (1) the two assumptions most likely to be wrong and why, in one line each; (2) three sharp questions to ask the MD; (3) one condition you would attach to approval. Under 170 words.`, fallback: `- Most fragile: year-1 sales at ${P.ramp}% in a mall that has not opened; every comparable boutique took about three years to reach steady state.\n- Second: gross margin at ${P.gm}%. Each point is worth about AED 2m of NPV.\n\nQuestions for the MD\n- Which existing boutique is the closest comparable, and what did it do in year 1?\n- What footfall has the landlord committed to, and what happens to rent if it is missed?\n- How much of year-1 sales comes from clients who already buy at our boutique 4 km away?\n\nCondition\n- Release capex only after the landlord's AED 4m contribution and the 3% rent cap are signed into the lease.` }); };
+
+// RAID suggestions
+$("#riskBtn").onclick = async () => {
+  const box = $("#riskBox"), out = $("#riskOut"), note = $("#riskNote"); box.hidden = false; note.textContent = "";
+  const sample = await samplePromise;
+  const FALL = [{ type: "Risk", d: "Key boutique manager hired late, so pre-opening client building starts late", impact: "Medium", owner: "HR", act: "Hire the boutique manager by March, six months before opening" }, { type: "Risk", d: "Brand principal changes its global store concept mid fit-out", impact: "High", owner: "MD Luxury Retail", act: "Freeze design with written sign-off before contractor mobilises" }, { type: "Dependency", d: "Civil defence and municipality permits for fit-out", impact: "Medium", owner: "Project Manager", act: "Submit permit pack in parallel with landlord design review" }];
+  const show = (list, isExample) => {
+    out.replaceChildren(...list.slice(0, 4).map((r) => { const add = el("button", { class: "btn", type: "button", text: "Add to RAID" }); add.onclick = () => { const n = S.raid.filter((x) => x.type === r.type).length + 1; S.raid.push({ id: String(r.type || "Risk")[0] + n, type: String(r.type || "Risk"), d: String(r.d || r.description || ""), impact: String(r.impact || "Medium"), owner: String(r.owner || "Project Manager"), act: String(r.act || r.mitigation || ""), status: "Open" }); save(); renderAll(); add.disabled = true; add.textContent = "Added"; toast("Added to the RAID log"); }; return el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: `${r.type}: ${r.d || r.description}` }), el("div", { class: "m", text: `Impact ${r.impact} · ${r.owner} · ${r.act || r.mitigation}` })), add); }));
+    note.textContent = isExample ? "Example output. Live AI switches on once an API key is added to the server." : "Generated from the current RAID log and milestones. Add only what you agree with.";
+  };
+  if (!sample) return show(FALL, true);
+  out.replaceChildren(el("div", { class: "muted", text: "Thinking…" }));
+  try {
+    const list = await sample.json(`You are reviewing the RAID log of a project to open a flagship luxury boutique in a new mall on 1 Sep 2027. Existing RAID and milestones:\n${JSON.stringify({ raid: S.raid, milestones: S.milestones })}\nSuggest 3 risks or dependencies that are NOT already covered. Reply with only a JSON array of objects {"type":"Risk"|"Dependency","d":string (max 15 words),"impact":"High"|"Medium","owner":string (a role, e.g. "HR"),"act":string (max 14 words)}.`, { modelTier: "default" });
+    if (!Array.isArray(list) || !list.length) throw { code: "empty_completion" };
+    show(list, false);
+  } catch (e) { if (e.code === "not_granted" || e.code === "sampling_disabled") show(FALL, true); else { out.replaceChildren(); note.textContent = ERR[e.code] || "AI couldn't produce suggestions. Try again."; } }
+};
+
+// Meetings: brief
+const bs = $("#briefSel"); S.initiatives.forEach((i) => { const o = el("option", { value: i.id, text: i.name }); if (i.id === "EO-01") o.selected = true; bs.append(o); });
+$("#briefBtn").onclick = () => {
+  const i = S.initiatives.find((x) => x.id === bs.value);
+  const data = { initiative: i, actions: S.actions.filter((a) => a.init === i.id).map((a) => ({ ...a, status: actStatus(a) })), ...(i.id === "EO-01" ? { milestones: S.milestones.map((m) => ({ ...m, status: msStatus(m) })), margin_before_opening_days: atlasFloat(), raid: S.raid.filter((r) => r.status === "Open") } : {}) };
+  runAI({ box: "#briefBox", out: "#briefOut", note: "#briefNote", stop: "#briefStop", copyBtn: "#briefCopy", prompt: `Write a half-page brief for the CEO before a 30-minute meeting with the owner of this initiative. Today is ${TODAY}. ${STYLE} Sections, each a label line: PURPOSE, WHERE IT STANDS, WHAT THEY WILL ASK FOR, OPTIONS AND RECOMMENDATION, WORTH ASKING. Under 200 words.\n\nData:\n${JSON.stringify(data)}`, fallback: i.id === "EO-01" ? "PURPOSE\nAgree how to protect the 1 Sep 2027 opening now that design approval has slipped.\n\nWHERE IT STANDS\n- Design approval forecast 11 Dec, 3 weeks late. Margin before opening down from 6 to 4 weeks.\n- Parallel tender approved 1 Dec (D-14); tender due out today (A-32).\n- Brand principal sign-off is 1 day overdue (A-34).\n\nWHAT THEY WILL ASK FOR\nA AED 0.6m advance so the contractor can mobilise the day approval lands.\n\nOPTIONS AND RECOMMENDATION\n- Hold to D-14: no advance, recovers 2 weeks, no cash at risk. Recommended.\n- Pay the advance: recovers 2.5 weeks, AED 0.6m at risk if the design changes.\n\nWORTH ASKING\n- Has the brand principal signed off the design yet?\n- What would make the landlord slip a second time?" : `PURPOSE\nCheck progress on ${i.name} and agree next steps.\n\nWHERE IT STANDS\n- Status: ${i.status}. ${i.update}.\n- Next milestone: ${i.next}, due ${fmtD(i.due)}.\n\nWORTH ASKING\n- What would move the next milestone, and who owns that?` });
+};
+
+// Meetings: notes -> minutes
+$("#notesIn").value = "atlas checkpoint 1/12 10am - ceo, md retail, md real estate, me\n- design approval stuck w landlord panel, now 11 dec maybe\n- md retail wants tender now + 0.6m advance to contractor\n- ceo: ok to tender now, NO advance until design approved\n- md RE to call landlord ceo this week, get firm date by fri\n- procurement to send tender to 3 prequalified firms by thu\n- brand principal still hasn't signed design - md retail chasing, needs it by wed\n- EO to rebaseline plan + float and put in friday update\n- next checkpoint 15 dec";
+$("#minutesBtn").onclick = async () => {
+  const box = $("#minutesBox"), out = $("#minutesOut"), note = $("#minutesNote"); box.hidden = false; note.textContent = "";
+  const sample = await samplePromise;
+  const FALL = { summary: "Design approval has slipped to about 11 Dec. The CEO approved tendering the fit-out now, with no advance payment until the design is approved.", decisions: ["Tender the fit-out now on pre-approval drawings; no advance payment until design approval"], actions: [{ action: "Call the landlord's CEO and get a firm design-approval date", owner: "MD Real Estate", due: "2026-12-04" }, { action: "Send the fit-out tender to 3 pre-qualified firms", owner: "Head of Procurement", due: "2026-12-03" }, { action: "Get the brand principal's sign-off on the design", owner: "MD Luxury Retail", due: "2026-12-02" }, { action: "Re-baseline the plan and float; include in Friday update", owner: "Executive Office", due: "2026-12-04" }] };
+  const show = (m, isExample) => {
+    const acts = (m.actions || []).slice(0, 8);
+    const logBtn = el("button", { class: "btn primary", type: "button", text: `Add ${acts.length} actions to the log` });
+    logBtn.onclick = () => { acts.forEach((a) => S.actions.push({ ref: "A-" + S.nextRef++, t: String(a.action), init: "EO-01", owner: String(a.owner || "Executive Office"), due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due)) ? String(a.due) : TODAY, done: false })); save(); renderAll(); logBtn.disabled = true; logBtn.textContent = "Added to the log"; toast(`${acts.length} actions logged`); };
+    out.replaceChildren(
+      el("p", { style: "margin:0 0 8px", text: String(m.summary || "") }),
+      el("h3", { text: "Decisions" }), el("ul", { style: "margin:0 0 10px;padding-left:18px" }, ...(m.decisions || []).map((d) => el("li", { text: String(d) }))),
+      el("h3", { text: "Actions" }),
+      el("div", { class: "list" }, ...acts.map((a) => el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: String(a.action) }), el("div", { class: "m", text: String(a.owner) })), el("div", { class: "mono", text: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due)) ? fmtD(String(a.due)) : String(a.due) })))),
+      el("div", { class: "row", style: "margin-top:10px" }, logBtn));
+    note.textContent = isExample ? "Example output. Live AI switches on once an API key is added to the server." : "Extracted from your notes. Check owners and dates before adding.";
+  };
+  if (!sample) return show(FALL, true);
+  out.replaceChildren(el("div", { class: "muted", text: "Reading the notes…" }));
+  try {
+    const m = await sample.json(`Turn these rough meeting notes into minutes. Today is Tue 1 Dec 2026, so resolve weekday names to dates in that week (Wed = 2026-12-02, Thu = 2026-12-03, Fri = 2026-12-04). Use clear role titles as owners (e.g. "MD Real Estate", "Head of Procurement", "Executive Office" for "me"/"EO"). Reply with only JSON: {"summary": string (2 sentences), "decisions": [string], "actions": [{"action": string, "owner": string, "due": "YYYY-MM-DD"}]}.\n\nNotes:\n${$("#notesIn").value.slice(0, 6000)}`, { modelTier: "default" });
+    show(m, false);
+  } catch (e) { if (e.code === "not_granted" || e.code === "sampling_disabled") show(FALL, true); else { out.replaceChildren(); note.textContent = ERR[e.code] || "AI couldn't read the notes. Try again."; } }
+};
+
+// Actions: chase
+function chaseDraft(a) {
+  lastChase = a;
+  const late = days(a.due, TODAY);
+  $("#chaseBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  runAI({ box: "#chaseBox", out: "#chaseOut", note: "#chaseNote", copyBtn: "#chaseCopy", tier: "quick", prompt: `Write a short, courteous reminder from the Executive Office to the ${a.owner} in a family-owned group. The action "${a.t}" was due ${fmtD(a.due)} and is ${late} days late. Tone: respectful to a senior colleague, offers help, asks for a new date by a specific day, no blame. Plain text, under 70 words, no subject line, sign off as "Executive Office".`, fallback: `Hi, a quick note on "${a.t}", which was due on ${fmtD(a.due)}. I know there is a lot in flight this month. Could you let me know a realistic new date by end of day tomorrow, so I can reflect it in Monday's priority review? If anything is blocking it, I'm happy to help unblock it.\n\nExecutive Office` });
+}
+
+/* ---------- Gmail: opens a pre-filled draft; a person always presses Send ---------- */
+let lastChase = null;
+const EXPLAINER = `Hi,
+
+Here is a short note on the Executive Office portal I built as a working example of how I would run the Strategic Projects role.
+
+What it does
+- CEO desk: today's meetings with briefs, decisions waiting on the CEO with a recommendation and the cost of waiting, promises both ways, approvals, and revenue vs budget for each business.
+- Command centre and portfolio: one tracker of every initiative across the businesses. Statuses come from dates, so slips and overdue actions are flagged without anyone chasing.
+- Project workspace: milestones with an automatic early warning, a RAID log, the charter, and a business case you can stress-test live.
+- Meetings: AI drafts the pre-meeting brief and turns rough notes into decisions and actions with owners and dates.
+- Weekly update and reminders: AI drafts them; a person reviews and sends.
+
+How it works
+Rules do the checking, AI does the drafting, people make the calls. Nothing is sent or logged without someone approving it.
+
+How it would be built at the Group, with no code
+- Data: SharePoint Lists on a private Executive Office site
+- Rules: Power Automate flows (overdue checks, early warnings, Friday update, approvals)
+- Screens: a Power Apps app pinned in Teams and on mobile
+- AI: Copilot Studio agent, Teams meeting recap, Copilot in Word, Excel and Outlook
+- CEO dashboard: Power BI on the lists and monthly finance extracts
+- Security: need-to-know permissions; family and shareholder matters on a separate restricted site
+About five weeks for a first version, working with Group IT and subject to licences.
+
+Portal link: ${location.origin}
+All names and figures in the demo are illustrative.
+
+Best regards`;
+const SENDERS = {
+  weekly: () => ({ subject: "Friday update · week ending 4 Dec 2026", body: $("#weeklyOut").textContent }),
+  brief: () => ({ subject: "Brief: " + (S.initiatives.find((i) => i.id === $("#briefSel").value) || {}).name, body: $("#briefOut").textContent }),
+  chase: () => ({ subject: "Reminder: " + (lastChase ? lastChase.t : "open action"), body: $("#chaseOut").textContent }),
+  explainer: () => ({ subject: "How the Executive Office portal works", body: EXPLAINER }),
+};
+$$(".sendbar").forEach((bar) => {
+  const kind = bar.dataset.send;
+  const to = el("input", { type: "email", id: "to-" + kind, placeholder: "Recipient email (optional)", "aria-label": "Recipient email" });
+  const st = el("div", { class: "st", role: "status" });
+  const btn = el("button", { class: "btn", type: "button", text: "Open in Gmail" });
+  btn.onclick = () => {
+    const addr = to.value.trim();
+    if (addr && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { st.textContent = "That email address doesn't look right. Check it or leave it blank."; return; }
+    const { subject, body } = SENDERS[kind]();
+    if (!body || body === "Thinking…") { st.textContent = "Wait for the draft to finish, then open it in Gmail."; return; }
+    const url = "https://mail.google.com/mail/?view=cm&fs=1" + (addr ? "&to=" + encodeURIComponent(addr) : "") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body.slice(0, 6000));
+    const w = window.open(url, "_blank", "noopener");
+    st.replaceChildren(document.createTextNode(w === null ? "" : "Gmail opened in a new tab with the email filled in. Nothing is sent until you press Send. "), el("a", { href: url, target: "_blank", rel: "noopener", text: w === null ? "Open the draft in Gmail" : "Open it again" }));
+  };
+  bar.replaceChildren(to, btn, st);
+});
+
+renderAll(); route();
+})();
+</script>
+
+</body>
+</html>
