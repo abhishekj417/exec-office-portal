@@ -174,6 +174,21 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
 .impr .t{font-weight:600}
 .impr .h{font-size:12.5px;color:var(--muted)}
 .impr .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.proof > div{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface)}
+.proof .big{font-size:20px}
+.proof .muted{font-size:12.5px}
+.trk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trk > div{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
+.trk .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:4px 0 0}
+.trk .txt{margin:0;font-size:13.5px}
+.trk .ask{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.trk h3{font-family:var(--display);font-size:17px;text-transform:none;letter-spacing:0;color:var(--fg);margin:0}
+.trk ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px}
+.trk .see{font-size:12.5px;color:var(--muted);margin-top:auto}
+.trk .see a{color:var(--ai);font-weight:600}
+@media (max-width:1100px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.proof,.trk{grid-template-columns:minmax(0,1fr)}}
 .taps{display:flex;flex-wrap:wrap;gap:6px}
 .tap{font:inherit;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
 .tap[aria-pressed="true"]{background:var(--navy);color:var(--navy-fg);border-color:var(--navy)}
@@ -223,6 +238,7 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
     </div>
     <nav id="nav" aria-label="Workspaces">
       <a href="#ceo">CEO desk</a>
+      <a href="#record">What I've learned</a>
       <a href="#home">Command centre</a>
       <a href="#portfolio">Portfolio</a>
       <a href="#atlas">Project Atlas</a>
@@ -275,6 +291,63 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
       <div class="lock" style="margin-top:16px">
         <div class="ic" aria-hidden="true">✕</div>
         <div><div style="font-weight:600">Family and shareholder matters · 2 items</div><div class="muted" style="font-size:12.5px">Kept on a separate restricted site. Visible to the CEO and named family-office members only; not shown here and not readable by AI features.</div></div>
+      </div>
+    </section>
+
+    <!-- ============ WHAT I'VE LEARNED ============ -->
+    <section class="view" id="v-record" hidden>
+      <div class="topline">
+        <div><h1>What I've learned</h1><p class="sub">A few things I have worked on in Group corporate finance since mid-2025, what each one taught me, and how I would use it in the Executive Office. Names, figures and details are left out.</p></div>
+      </div>
+      <div class="trk">
+        <div>
+          <h3>Seeing work through to the end</h3>
+          <p class="lbl">What I worked on</p><p class="txt">An acquisition that took many steps to close, and a partnership that had to be wound down.</p>
+          <p class="lbl">What it taught me</p><p class="txt">Most of the effort sits in the final stretch: the paperwork, the approvals and the loose ends nobody owns.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Every initiative keeps one owner and a next step until it is formally handed over or closed.</p>
+        </div>
+        <div>
+          <h3>A regular rhythm beats ad hoc reviews</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Moving an investment review from “when needed” to a fixed monthly cycle with a simple scorecard.</p>
+          <p class="lbl">What it taught me</p><p class="txt">When a review has a date, decisions stop waiting for someone to ask, and a scorecard keeps each discussion on the same criteria.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">A weekly priority review, monthly business reviews and a short Friday note.</p>
+        </div>
+        <div>
+          <h3>Testing the numbers, respectfully</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Valuations, investment papers and reviews of how partner businesses were performing.</p>
+          <p class="lbl">What it taught me</p><p class="txt">The useful question is usually “what would have to be true?”, and it lands better asked as a question than as a correction.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Work with each business's own numbers, not around them, and test the assumptions together.</p>
+        </div>
+        <div>
+          <h3>Saying no is part of the job</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Recommendations to senior management, including on opportunities to pass on, and a credit decision where the extra cost wasn't worth it.</p>
+          <p class="lbl">What it taught me</p><p class="txt">A clear “not this one, and here's why” helps leadership as much as a yes.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Every brief ends with a recommendation, even when it is to wait or to decline.</p>
+        </div>
+        <div>
+          <h3>Listening changes the outcome</h3>
+          <p class="lbl">What I worked on</p><p class="txt">A restructuring with a partner, where their point led us to revise our own proposal.</p>
+          <p class="lbl">What it taught me</p><p class="txt">Being willing to adjust builds more trust than winning the argument.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Spend the first weeks listening to each business head before changing anything.</p>
+        </div>
+        <div>
+          <h3>Influence without a reporting line</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Coordinating colleagues, advisers and partners who didn't report to me.</p>
+          <p class="lbl">What it taught me</p><p class="txt">People follow through when the ask is clear, the date is realistic and their part has been made easier.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">One owner and one date per action, short check-ins, and offering help before chasing.</p>
+        </div>
+        <div>
+          <h3>Technology only sticks if people use it</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Helping the Finance team start using AI assistants, and taking a small tool through information-security review.</p>
+          <p class="lbl">What it taught me</p><p class="txt">Adoption comes from fixing a real annoyance for the team, and from bringing IT and security in early.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Build on the Group's existing Microsoft 365, with IT, one useful step at a time.</p>
+        </div>
+        <div>
+          <h3>Discretion is a habit</h3>
+          <p class="lbl">What I worked on</p><p class="txt">Matters involving shareholders and partners.</p>
+          <p class="lbl">What it taught me</p><p class="txt">Need-to-know works only if it is applied every day, not just when something feels sensitive.</p>
+          <p class="lbl">How I would apply it</p><p class="txt">Keep family and shareholder matters separate and share on a need-to-know basis.</p>
+        </div>
       </div>
     </section>
 
@@ -1098,7 +1171,7 @@ function renderBuild() { $("#imprList").replaceChildren(...IMPR.map(([tag, t, h]
 function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderPeople(); renderCapture(); renderRhythmChecks(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
 
 /* ---------- Routing ---------- */
-const VIEWS = ["ceo", "home", "portfolio", "atlas", "meetings", "actions", "people", "rhythm", "build"];
+const VIEWS = ["ceo", "record", "home", "portfolio", "atlas", "meetings", "actions", "people", "rhythm", "build"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ceo";
   VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
