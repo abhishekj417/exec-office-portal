@@ -174,6 +174,15 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
 .impr .t{font-weight:600}
 .impr .h{font-size:12.5px;color:var(--muted)}
 .impr .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.taps{display:flex;flex-wrap:wrap;gap:6px}
+.tap{font:inherit;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tap[aria-pressed="true"]{background:var(--navy);color:var(--navy-fg);border-color:var(--navy)}
+.capgrid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 12px;align-items:center}
+.capgrid .k{font-size:12px;color:var(--muted);font-weight:600}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}
+.dots i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.mic-live{font-size:12.5px;color:var(--ai);font-style:italic}
+@media (max-width:760px){.capgrid{grid-template-columns:minmax(0,1fr)}}
 .leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .leader{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
 .leader .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -217,7 +226,7 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
       <a href="#home">Command centre</a>
       <a href="#portfolio">Portfolio</a>
       <a href="#atlas">Project Atlas</a>
-      <a href="#meetings">Meetings &amp; minutes</a>
+      <a href="#meetings">Meetings &amp; minutes <span class="badge" id="navGap" hidden></span></a>
       <a href="#actions">Decisions &amp; actions <span class="badge" id="navOverdue" hidden></span></a>
       <a href="#people">Stakeholders</a>
       <a href="#rhythm">Operating rhythm</a>
@@ -328,6 +337,12 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
           <tbody id="trackerBody"></tbody>
         </table>
       </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Thursday check-in</h2>
+        <p class="sub" style="margin:0 0 10px">Owners update their own items, so the tracker doesn't depend on minutes. Each owner gets one short message every Thursday; record their reply in a click and Friday's update writes itself.</p>
+        <button class="btn primary" id="checkinBtn" type="button">Prepare this week's check-ins</button>
+        <div class="list" id="checkinList" style="margin-top:8px"></div>
+      </div>
     </section>
 
     <!-- ============ ATLAS ============ -->
@@ -417,7 +432,27 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
 
     <!-- ============ MEETINGS ============ -->
     <section class="view" id="v-meetings" hidden>
-      <div class="topline"><div><h1>Meetings &amp; minutes</h1><p class="sub">Brief the CEO before a meeting. Turn rough notes into minutes and logged actions within the hour.</p></div></div>
+      <div class="topline"><div><h1>Meetings &amp; minutes</h1><p class="sub">Most meetings won't get formal minutes, so capturing one takes 30 seconds: three taps, or a one-minute voice note. Meetings with nothing captured stay on the list below until someone records them.</p></div></div>
+      <div class="grid g32">
+        <div class="panel">
+          <h2>Capture a meeting</h2>
+          <div class="capgrid">
+            <span class="k">Meeting</span><select id="capSel" aria-label="Meeting to capture"></select>
+            <span class="k">Outcome</span><div class="taps" id="capOutcome"></div>
+            <span class="k">Your read <span class="muted" style="font-weight:400">(private)</span></span><div class="taps" id="capPulse"></div>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="capSave" type="button">Save outcome</button><span class="muted" style="font-size:12.5px">Actions: speak or paste them in "Notes to actions" below.</span></div>
+        </div>
+        <div class="panel">
+          <h2>Not captured</h2>
+          <div class="list" id="gapList"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin:16px 0">
+        <h2>Your read of the room, over time</h2>
+        <p class="sub" style="margin:0 0 8px">Your own three-tap judgement after each meeting, kept private to the Executive Office. It scores the meeting, never a person. Two "Stuck" in a row raises an early warning.</p>
+        <div class="list" id="pulseList"></div>
+      </div>
       <div class="grid g2">
         <div class="panel">
           <h2>1 · Pre-meeting brief</h2>
@@ -426,11 +461,11 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
           <div class="ai-box" id="briefBox" hidden><div class="ai-head"><span>Draft brief · half a page</span><span class="row"><button class="btn" id="briefCopy" type="button">Copy</button><button class="btn" id="briefStop" type="button" hidden>Stop</button></span></div><div class="ai-out" id="briefOut"></div><div class="ai-note" id="briefNote"></div><div class="sendbar" data-send="brief"></div></div>
         </div>
         <div class="panel">
-          <h2>2 · Notes to minutes</h2>
-          <p class="sub" style="margin:0 0 10px">Paste notes as they were typed in the room. AI pulls out decisions and actions with owners and dates; you check them before they reach the log.</p>
-          <label class="muted" for="notesIn" style="font-size:12px">Meeting notes (example from the Atlas checkpoint, 1 Dec)</label>
+          <h2>2 · Notes to actions</h2>
+          <p class="sub" style="margin:0 0 10px">Speak for a minute as you walk out, or paste notes typed in the room. AI pulls out decisions and actions with owners and dates; you check them before they reach the log, against the meeting chosen above.</p>
+          <label class="muted" for="notesIn" style="font-size:12px">Meeting notes, typed or spoken (example: Atlas checkpoint, 1 Dec)</label>
           <textarea id="notesIn" rows="9"></textarea>
-          <div class="row" style="margin-top:8px"><button class="btn ai" id="minutesBtn" type="button">Extract decisions and actions</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn" id="micBtn" type="button">Voice note (placeholder)</button><button class="btn ai" id="minutesBtn" type="button">Extract decisions and actions</button><span class="mic-live" id="micLive" aria-live="polite"></span></div>
           <div class="ai-box" id="minutesBox" hidden><div class="ai-head"><span>Proposed minutes · check before logging</span></div><div id="minutesOut"></div><div class="ai-note" id="minutesNote"></div></div>
         </div>
       </div>
@@ -441,10 +476,12 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
       <div class="topline"><div><h1>Decisions &amp; actions</h1><p class="sub">Every decision and action from every forum, with an owner and a date. Anything past due is flagged automatically and opens Monday's priority review.</p></div></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Ref</th><th>Decision / action</th><th>Initiative</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Ref</th><th>Decision / action</th><th>Initiative</th><th>Owner</th><th>Due</th><th>Commitment</th><th>Status</th><th></th></tr></thead>
           <tbody id="actBody"></tbody>
         </table>
       </div>
+      <div class="row" style="margin-top:12px"><button class="btn ai" id="firmBtn" type="button">Firm up soft commitments</button><span class="muted" style="font-size:12.5px">"Soft" means vague wording ("try", "subject to", "if possible") or no real date. It rates the promise, not the person.</span></div>
+      <div class="ai-box" id="firmBox" hidden><div class="ai-head"><span>Suggested firmer wording · agree it with the owner</span><button class="btn" id="firmCopy" type="button">Copy</button></div><div class="ai-out" id="firmOut"></div><div class="ai-note" id="firmNote"></div></div>
       <div class="ai-box" id="chaseBox" hidden><div class="ai-head"><span>Draft reminder · send it yourself</span><button class="btn" id="chaseCopy" type="button">Copy</button></div><div class="ai-out" id="chaseOut"></div><div class="ai-note" id="chaseNote"></div><div class="sendbar" data-send="chase"></div></div>
     </section>
 
@@ -497,6 +534,12 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
     <!-- ============ RHYTHM ============ -->
     <section class="view" id="v-rhythm" hidden>
       <div class="topline"><div><h1>Operating rhythm</h1><p class="sub">December 2026. Papers go out three working days before each business review; minutes within 24–48 hours.</p></div></div>
+      <div class="tbl-wrap" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>Forum</th><th>Date</th><th>Papers (3 working days before)</th><th>Minutes (within 48 hours)</th><th></th></tr></thead>
+          <tbody id="rhythmChecks"></tbody>
+        </table>
+      </div>
       <div class="cal" id="cal"></div>
       <div class="legend" style="margin-top:12px"><span style="--c:var(--muted)">Weekly</span><span style="--c:var(--wait)">Monthly business review</span><span style="--c:var(--gold)">Quarterly</span><span style="--c:var(--risk)">Project checkpoint</span></div>
     </section>
@@ -628,6 +671,7 @@ function seed() {
       { ref: "A-34", t: "Confirm brand principal sign-off of the boutique design", init: "EO-01", owner: "MD Luxury Retail", due: "2026-12-02", done: false },
       { ref: "A-30", t: "Circulate JV options paper with three structures", init: "EO-05", owner: "MD Real Estate", due: "2026-11-24", done: true },
       { ref: "A-35", t: "Score both CRM vendors on cost, fit and data residency", init: "EO-09", owner: "Head of Digital", due: "2026-12-07", done: false },
+      { ref: "A-36", t: "Will try to get the principal's view on minimum purchase terms, if possible before year end", init: "EO-06", owner: "MD Distribution", due: "2026-12-31", done: false },
     ],
     leaders: [
       { role: "CEO", cares: "Decisions he must make, and what happens if he waits", format: "Three lines first; detail on request", channel: "Short in-person slot; the Friday note", last: "2026-12-03" },
@@ -638,13 +682,26 @@ function seed() {
       { role: "MD Distribution", cares: "Principal renewals and margin", format: "Short summary with the decision asked clearly", channel: "Call to set up, meeting to decide", last: "2026-11-18" },
     ],
     playbook: {},
-    nextRef: 36,
+    meetings: [
+      { id: "M1", date: "2026-11-17", time: "10:00", title: "Hotel refurbishment review", init: "EO-03", forum: "project", captured: true, outcome: "No decision", pulse: "Stuck", minutesSent: "2026-11-18" },
+      { id: "M2", date: "2026-11-18", time: "09:00", title: "Business review · Distribution", init: "EO-06", forum: "monthly", captured: true, outcome: "Decided", pulse: "Mixed", paperSent: "2026-11-16", minutesSent: "2026-11-24" },
+      { id: "M3", date: "2026-11-24", time: "15:00", title: "Hotel refurbishment review", init: "EO-03", forum: "project", captured: true, outcome: "Deferred", pulse: "Stuck", minutesSent: "2026-11-25" },
+      { id: "M4", date: "2026-11-30", time: "09:00", title: "Priority review", init: "", forum: "weekly", captured: true, outcome: "Decided", pulse: "Aligned", minutesSent: "2026-11-30" },
+      { id: "M5", date: "2026-12-01", time: "10:00", title: "Atlas checkpoint", init: "EO-01", forum: "project", captured: true, outcome: "Decided", pulse: "Mixed", minutesSent: "2026-12-01" },
+      { id: "M6", date: "2026-12-01", time: "14:00", title: "Hotel GM catch-up", init: "EO-03", forum: "project", captured: false },
+      { id: "M7", date: "2026-12-02", time: "11:00", title: "Call with brand principal on renewal", init: "EO-06", forum: "project", captured: false },
+      { id: "M8", date: "2026-12-03", time: "09:00", title: "JV go / no-go", init: "EO-05", forum: "project", captured: false },
+      { id: "M9", date: "2026-12-08", time: "09:00", title: "Business review · Luxury Retail", init: "", forum: "monthly", captured: false },
+      { id: "M10", date: "2026-12-09", time: "09:00", title: "Business review · Real Estate", init: "", forum: "monthly", captured: false, paperSent: "2026-12-02" },
+      { id: "M11", date: "2026-12-10", time: "09:00", title: "Business review · Hospitality", init: "", forum: "monthly", captured: false },
+    ],
+    nextRef: 37,
   };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-{ const SD = seed(); for (const k of ["ceo", "leaders", "playbook"]) if (!S[k]) S[k] = SD[k]; }
+{ const SD = seed(); for (const k of ["ceo", "leaders", "playbook", "meetings"]) if (!S[k]) S[k] = SD[k]; }
 
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); };
 const SCLS = { "On track": "s-ok", "At risk": "s-risk", "Overdue": "s-bad", "Waiting for decision": "s-wait", "Done": "s-done", "Open": "s-risk", "Closed": "s-done" };
@@ -692,6 +749,11 @@ function renderHome() {
   warn.push({ t: `Atlas: ${Math.round(f / 7)} weeks of margin left before opening`, m: "Design approval slipped; fit-out start now forecast 18 Jan", s: atlasHealth() });
   S.actions.filter((a) => actStatus(a) === "Overdue").forEach((a) => warn.push({ t: `${a.ref} overdue by ${days(a.due, TODAY)} day${days(a.due, TODAY) === 1 ? "" : "s"}`, m: `${a.t} · ${a.owner}`, s: "Overdue" }));
   S.initiatives.filter((i) => i.status === "At risk" && i.id !== "EO-01").forEach((i) => warn.push({ t: i.name, m: i.update, s: "At risk" }));
+  const g = gaps(); if (g.length) warn.push({ t: `${g.length} meeting${g.length === 1 ? "" : "s"} with no outcome captured`, m: g.map((m) => m.title).join(" · "), s: "At risk" });
+  const byInit = {}; S.meetings.filter((m) => m.pulse && m.init).sort((a, b) => a.date.localeCompare(b.date)).forEach((m) => { (byInit[m.init] = byInit[m.init] || []).push(m.pulse); });
+  Object.entries(byInit).forEach(([id, ps]) => { if (ps.length >= 2 && ps.slice(-2).every((p) => p === "Stuck")) warn.push({ t: `${initName(id)}: "Stuck" in the last two meetings`, m: "From your private read of the room", s: "Overdue" }); });
+  const rb = rhythmRows().filter((r) => (r.paper && r.paper[0] === "Paper late") || r.mins[0] === "Minutes missing" || r.mins[0] === "Minutes late");
+  if (rb.length) warn.push({ t: `Operating rhythm: ${rb.length} paper or minutes issue${rb.length === 1 ? "" : "s"}`, m: rb.map((r) => r.m.title).join(" · "), s: "At risk" });
   $("#homeWarnings").replaceChildren(...warn.map((w) => el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: w.t }), el("div", { class: "m", text: w.m })), pill(w.s))));
 }
 
@@ -777,7 +839,8 @@ function renderActions() {
     const init = S.initiatives.find((i) => i.id === a.init);
     const done = el("button", { class: "btn", type: "button", text: a.done ? "Reopen" : "Mark done", onclick: () => { a.done = !a.done; save(); renderAll(); toast(a.done ? `${a.ref} marked done` : `${a.ref} reopened`); } });
     const chase = actStatus(a) === "Overdue" ? el("button", { class: "btn ai", type: "button", text: "Draft reminder", onclick: () => chaseDraft(a) }) : null;
-    return el("tr", {}, el("td", { class: "num", text: a.ref }), el("td", { text: a.t }), el("td", { text: init ? init.name : "" }), el("td", { text: a.owner }), el("td", { class: "num", text: fmtD(a.due) }), el("td", {}, actPill(a)), el("td", {}, el("div", { class: "row", style: "flex-wrap:nowrap" }, done, chase)));
+    const sg = strength(a);
+    return el("tr", {}, el("td", { class: "num", text: a.ref }), el("td", { text: a.t }), el("td", { text: init ? init.name : "" }), el("td", { text: a.owner }), el("td", { class: "num", text: fmtD(a.due) }), el("td", {}, sg ? el("span", { class: "pill " + (sg[0] === "Firm" ? "s-ok" : "s-risk"), title: sg[1], text: sg[0] }) : el("span", { class: "muted", text: "—" })), el("td", {}, actPill(a)), el("td", {}, el("div", { class: "row", style: "flex-wrap:nowrap" }, done, chase)));
   }));
   const n = S.actions.filter((a) => actStatus(a) === "Overdue").length; const b = $("#navOverdue"); b.hidden = !n; b.textContent = n;
 }
@@ -930,6 +993,92 @@ $("#escBtn").onclick = () => {
   runAI({ box: "#peopleBox", out: "#peopleOut", note: "#peopleNote", stop: "#peopleStop", copyBtn: "#peopleCopy", prompt: `Draft a short early-escalation note to the CEO about this initiative. ${STYLE} Sections, each a label line: WHAT HAPPENED, IMPACT, WHAT WE ARE DOING, WHAT WE NEED FROM YOU, NEXT UPDATE. No blame; name owners by role. Under 130 words.\n\nData:\n${JSON.stringify({ initiative: i, actions: S.actions.filter((a) => a.init === i.id).map((a) => ({ ...a, status: actStatus(a) })), ...(i.id === "EO-01" ? { milestones: S.milestones.map((m) => ({ ...m, status: msStatus(m) })), margin_before_opening_days: atlasFloat(), raid: S.raid.filter((r) => r.status === "Open") } : {}) })}`, fallback: i.id === "EO-01" ? "WHAT HAPPENED\nThe landlord's design approval has slipped 3 weeks, to 11 Dec.\n\nIMPACT\nFit-out start moves from 4 Jan to 18 Jan. Margin before opening drops from 6 to 4 weeks. The 1 Sep opening still holds; no cost impact yet.\n\nWHAT WE ARE DOING\nThe fit-out tender went out early on pre-approval drawings (your decision D-14). MD Real Estate is escalating with the landlord.\n\nWHAT WE NEED FROM YOU\nNothing today. If approval slips past 18 Dec, a decision on the AED 0.6m contractor advance.\n\nNEXT UPDATE\nIn Friday's note, or sooner if the date moves." : `WHAT HAPPENED\n${i.update}.\n\nIMPACT\nNext milestone "${i.next}" (due ${fmtD(i.due)}) is ${i.status.toLowerCase()}.\n\nWHAT WE ARE DOING\n${i.owner} owns the fix; it is on Monday's priority review.\n\nWHAT WE NEED FROM YOU\n${i.decision || "Nothing today."}\n\nNEXT UPDATE\nIn Friday's note.` });
 };
 
+/* ---------- Capture, gaps, pulse, rhythm checks, commitments, check-ins ---------- */
+const OUTCOMES = ["Decided", "Deferred", "No decision"], PULSES = ["Aligned", "Mixed", "Stuck"];
+const PULSE_COL = { Aligned: "var(--ok)", Mixed: "var(--risk)", Stuck: "var(--bad)" };
+const initName = (id) => (S.initiatives.find((i) => i.id === id) || {}).name || "";
+const gaps = () => S.meetings.filter((m) => !m.captured && m.date <= TODAY);
+function workdaysBefore(iso, n) { let d = iso; while (n > 0) { d = addDays(d, -1); const wd = new Date(d + "T00:00:00").getDay(); if (wd !== 0 && wd !== 6) n--; } return d; }
+let capChoice = { outcome: "", pulse: "" };
+function tapGroup(host, opts, key) {
+  $(host).replaceChildren(...opts.map((o) => { const b = el("button", { class: "tap", type: "button", "aria-pressed": String(capChoice[key] === o), text: o }); b.onclick = () => { capChoice[key] = capChoice[key] === o ? "" : o; tapGroup(host, opts, key); }; return b; }));
+}
+function renderCapture() {
+  const sel = $("#capSel"), keep = sel.value;
+  const list = [...gaps(), ...S.meetings.filter((m) => m.captured && m.date <= TODAY).slice(-3).reverse()];
+  sel.replaceChildren(...list.map((m) => el("option", { value: m.id, text: `${fmtD(m.date)} ${m.time} · ${m.title}${m.captured ? " (captured)" : ""}` })));
+  if (keep && list.some((m) => m.id === keep)) sel.value = keep;
+  tapGroup("#capOutcome", OUTCOMES, "outcome"); tapGroup("#capPulse", PULSES, "pulse");
+  const g = gaps();
+  $("#gapList").replaceChildren(...(g.length ? g.map((m) => el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: m.title }), el("div", { class: "m", text: `${fmtD(m.date)} ${m.time}` + (m.init ? ` · ${initName(m.init)}` : "") + (m.date < TODAY ? ` · ${days(m.date, TODAY)} d ago` : " · today") })), el("button", { class: "btn", type: "button", text: "Capture", onclick: () => { sel.value = m.id; capChoice = { outcome: "", pulse: "" }; renderCapture(); sel.focus(); } }))) : [el("p", { class: "muted", text: "Every meeting so far has an outcome recorded." })]));
+  const by = {};
+  S.meetings.filter((m) => m.pulse && m.init).sort((a, b) => a.date.localeCompare(b.date)).forEach((m) => { (by[m.init] = by[m.init] || []).push(m); });
+  $("#pulseList").replaceChildren(...Object.entries(by).map(([id, ms]) => {
+    const last = ms.slice(-3), stuck = ms.length >= 2 && ms.slice(-2).every((m) => m.pulse === "Stuck");
+    return el("div", { class: "item" }, el("div", {}, el("div", { class: "t", text: initName(id) }), el("div", { class: "m", text: last.map((m) => `${fmtD(m.date)}: ${m.pulse}`).join(" · ") })), el("div", { class: "row", style: "flex-wrap:nowrap" }, el("span", { class: "dots", "aria-hidden": "true" }, ...last.map((m) => { const i = el("i", {}); i.style.background = PULSE_COL[m.pulse]; return i; })), stuck ? el("span", { class: "pill s-bad", text: "Stuck twice" }) : null));
+  }));
+  const n = g.length, b = $("#navGap"); b.hidden = !n; b.textContent = n;
+}
+$("#capSave").onclick = () => {
+  const m = S.meetings.find((x) => x.id === $("#capSel").value);
+  if (!m) return;
+  if (!capChoice.outcome) { toast("Pick an outcome first"); return; }
+  m.captured = true; m.outcome = capChoice.outcome; if (capChoice.pulse) m.pulse = capChoice.pulse;
+  capChoice = { outcome: "", pulse: "" }; save(); renderAll(); toast(`${m.title}: ${m.outcome} · captured`);
+};
+function rhythmRows() {
+  return S.meetings.filter((m) => m.forum !== "weekly").map((m) => {
+    let paper = null, mins;
+    if (m.forum === "monthly") {
+      const due = workdaysBefore(m.date, 3);
+      if (m.paperSent) paper = m.paperSent <= due ? ["On time", "s-ok"] : ["Paper late", "s-bad"];
+      else paper = TODAY > due ? ["Paper late", "s-bad"] : TODAY === due ? ["Paper due today", "s-risk"] : ["Due " + fmtD(due), "s-wait"];
+    }
+    if (m.date > TODAY) mins = ["After the meeting", "s-done"];
+    else if (m.minutesSent) mins = days(m.date, m.minutesSent) <= 2 ? ["On time", "s-ok"] : ["Minutes late", "s-bad"];
+    else mins = days(m.date, TODAY) > 2 ? ["Minutes missing", "s-bad"] : ["Due " + fmtD(addDays(m.date, 2)), "s-wait"];
+    return { m, paper, mins };
+  });
+}
+function renderRhythmChecks() {
+  $("#rhythmChecks").replaceChildren(...rhythmRows().map(({ m, paper, mins }) => {
+    const btns = el("div", { class: "row", style: "flex-wrap:nowrap" });
+    if (m.forum === "monthly" && !m.paperSent) btns.append(el("button", { class: "btn", type: "button", text: "Paper sent", onclick: () => { m.paperSent = TODAY; save(); renderAll(); toast("Paper marked as sent today"); } }));
+    if (m.date <= TODAY && !m.minutesSent) btns.append(el("button", { class: "btn", type: "button", text: "Minutes sent", onclick: () => { m.minutesSent = TODAY; m.captured = true; m.outcome = m.outcome || "Decided"; save(); renderAll(); toast("Minutes marked as sent today"); } }));
+    return el("tr", {}, el("td", { style: "font-weight:600", text: m.title }), el("td", { class: "num", text: fmtD(m.date) }), el("td", {}, paper ? el("span", { class: "pill " + paper[1], text: paper[0] }) : el("span", { class: "muted", text: "—" })), el("td", {}, el("span", { class: "pill " + mins[1], text: mins[0] })), el("td", {}, btns));
+  }));
+}
+const SOFT = /\b(try|trying|hope|hopefully|aim|should be|subject to|if possible|maybe|possibly|look into|explore|tbc|asap|when possible|ideally)\b/i;
+function strength(a) {
+  if (a.done || a.t.startsWith("Decision")) return null;
+  if (SOFT.test(a.t)) return ["Soft", "Vague wording: " + a.t.match(SOFT)[0]];
+  if (!a.due || days(TODAY, a.due) > 45) return ["Soft", "No near-term date"];
+  return ["Firm", "Clear action, owner and date"];
+}
+$("#firmBtn").onclick = () => {
+  const soft = S.actions.filter((a) => (strength(a) || [])[0] === "Soft");
+  if (!soft.length) { toast("No soft commitments right now"); return; }
+  runAI({ box: "#firmBox", out: "#firmOut", note: "#firmNote", copyBtn: "#firmCopy", tier: "quick", prompt: `These actions in an executive action log are worded softly. For each, suggest a firmer version: a specific deliverable, the same owner, and a realistic date before the current one. Keep the owner's dignity; it is a suggestion to agree with them. ${STYLE} One line per action: "REF: new wording (owner, date)". Today is ${TODAY}.\n\n${JSON.stringify(soft.map((a) => ({ ref: a.ref, action: a.t, owner: a.owner, due: a.due })))}`, fallback: soft.map((a) => `${a.ref}: Share the principal's written position on minimum purchase terms (${a.owner}, 15 Dec 2026)`).join("\n") });
+};
+$("#checkinBtn").onclick = () => {
+  const owners = {};
+  S.initiatives.filter((i) => i.status !== "Done").forEach((i) => { (owners[i.owner] = owners[i.owner] || []).push(i); });
+  $("#checkinList").replaceChildren(...Object.entries(owners).map(([owner, items]) => {
+    const body = `Hi,\n\nA quick Thursday check-in for tomorrow's update to the CEO. For each item, a one-word status (on track / at risk / blocked) and one line is plenty:\n\n${items.map((i) => `- ${i.name}: next milestone "${i.next}", due ${fmtD(i.due)}`).join("\n")}\n\nIf anything needs the CEO, say so and I'll put it at the top.\n\nThanks,\nExecutive Office`;
+    const st = el("div", { class: "st muted", style: "font-size:12.5px;flex-basis:100%" });
+    const send = el("button", { class: "btn", type: "button", text: EMAIL_LABEL });
+    send.onclick = () => emailDraft("", `Thursday check-in · ${items.length} item${items.length === 1 ? "" : "s"}`, body, st, send);
+    const rec = el("div", { class: "list", style: "flex-basis:100%" }, ...items.map((i) => {
+      const s = el("select", { "aria-label": "Reported status for " + i.name, id: "ci-" + i.id }); ["On track", "At risk", "Overdue", "Waiting for decision"].forEach((o) => { const op = el("option", { value: o, text: o }); if (o === i.status) op.selected = true; s.append(op); });
+      if (i.id === "EO-01") { s.disabled = true; s.title = "Calculated from the Atlas milestone plan"; }
+      const note = el("input", { type: "text", id: "cn-" + i.id, placeholder: "Their one line", "aria-label": "Owner's update for " + i.name, style: "flex:1;min-width:140px" });
+      const ok = el("button", { class: "btn", type: "button", text: "Record reply", onclick: () => { if (i.id !== "EO-01") i.status = s.value; if (note.value.trim()) i.update = `Owner update ${fmtD(TODAY)}: ${note.value.trim()}`; save(); renderAll(); toast(`${i.id} updated from ${owner}'s reply`); } });
+      return el("div", { class: "row", style: "padding:6px 0" }, el("span", { style: "min-width:200px;font-size:13px", text: i.name }), s, note, ok);
+    }));
+    return el("div", { class: "item", style: "grid-template-columns:minmax(0,1fr)" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "t", text: `${owner} · ${items.length} item${items.length === 1 ? "" : "s"}` }), send), st, rec);
+  }));
+};
+
 const IMPR = [
   ["Live", "Decision queue", "Recommendation, deadline and cost of waiting; decided in one click and logged"],
   ["Live", "Today's meetings with briefs", "Each meeting links to a one-page brief built from the latest data"],
@@ -946,7 +1095,7 @@ const IMPR = [
 ];
 function renderBuild() { $("#imprList").replaceChildren(...IMPR.map(([tag, t, h]) => el("div", {}, el("div", { class: "tag", style: tag === "Next" ? "color:var(--wait)" : "", text: tag === "Live" ? "In this demo" : "Next" }), el("div", { class: "t", text: t }), el("div", { class: "h", text: h })))); }
 
-function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderPeople(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
+function renderAll() { syncAtlas(); renderCeo(); renderBuild(); renderPeople(); renderCapture(); renderRhythmChecks(); renderHome(); renderPortfolio(); renderAtlas(); renderActions(); renderRhythm(); save(); }
 
 /* ---------- Routing ---------- */
 const VIEWS = ["ceo", "home", "portfolio", "atlas", "meetings", "actions", "people", "rhythm", "build"];
@@ -1052,7 +1201,8 @@ $("#minutesBtn").onclick = async () => {
   const show = (m, isExample) => {
     const acts = (m.actions || []).slice(0, 8);
     const logBtn = el("button", { class: "btn primary", type: "button", text: `Add ${acts.length} actions to the log` });
-    logBtn.onclick = () => { acts.forEach((a) => S.actions.push({ ref: "A-" + S.nextRef++, t: String(a.action), init: "EO-01", owner: String(a.owner || "Executive Office"), due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due)) ? String(a.due) : TODAY, done: false })); save(); renderAll(); logBtn.disabled = true; logBtn.textContent = "Added to the log"; toast(`${acts.length} actions logged`); };
+    const mtg = S.meetings.find((x) => x.id === $("#capSel").value);
+    logBtn.onclick = () => { if (mtg) { mtg.captured = true; mtg.outcome = mtg.outcome || ((m.decisions || []).length ? "Decided" : "No decision"); mtg.minutesSent = mtg.minutesSent || TODAY; } acts.forEach((a) => S.actions.push({ ref: "A-" + S.nextRef++, t: String(a.action), init: (mtg && mtg.init) || "EO-01", owner: String(a.owner || "Executive Office"), due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due)) ? String(a.due) : TODAY, done: false })); save(); renderAll(); logBtn.disabled = true; logBtn.textContent = "Added to the log"; toast(`${acts.length} actions logged`); };
     out.replaceChildren(
       el("p", { style: "margin:0 0 8px", text: String(m.summary || "") }),
       el("h3", { text: "Decisions" }), el("ul", { style: "margin:0 0 10px;padding-left:18px" }, ...(m.decisions || []).map((d) => el("li", { text: String(d) }))),
@@ -1076,6 +1226,9 @@ function chaseDraft(a) {
   $("#chaseBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
   runAI({ box: "#chaseBox", out: "#chaseOut", note: "#chaseNote", copyBtn: "#chaseCopy", tier: "quick", prompt: `Write a short, courteous reminder from the Executive Office to the ${a.owner} in a family-owned group. The action "${a.t}" was due ${fmtD(a.due)} and is ${late} days late. Tone: respectful to a senior colleague, offers help, asks for a new date by a specific day, no blame. Plain text, under 70 words, no subject line, sign off as "Executive Office".`, fallback: `Hi, a quick note on "${a.t}", which was due on ${fmtD(a.due)}. I know there is a lot in flight this month. Could you let me know a realistic new date by end of day tomorrow, so I can reflect it in Monday's priority review? If anything is blocking it, I'm happy to help unblock it.\n\nExecutive Office` });
 }
+
+/* ---------- Voice note: placeholder in this demo ---------- */
+$("#micBtn").onclick = () => { $("#micLive").textContent = "Placeholder: in the live build, a one-minute voice note from the phone or Teams is transcribed into this box."; };
 
 /* ---------- Gmail: opens a pre-filled draft; a person always presses Send ---------- */
 let lastChase = null;
@@ -1113,19 +1266,23 @@ const SENDERS = {
   explainer: () => ({ subject: "How the Executive Office portal works", body: EXPLAINER }),
   people: () => ({ subject: peopleKind || "Update", body: $("#peopleOut").textContent }),
 };
+const EMAIL_LABEL = "Open in Gmail";
+function emailDraft(addr, subject, body, st) {
+  const url = "https://mail.google.com/mail/?view=cm&fs=1" + (addr ? "&to=" + encodeURIComponent(addr) : "") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body.slice(0, 6000));
+  const w = window.open(url, "_blank", "noopener");
+  st.replaceChildren(document.createTextNode(w === null ? "" : "Gmail opened in a new tab with the email filled in. Nothing is sent until you press Send. "), el("a", { href: url, target: "_blank", rel: "noopener", text: w === null ? "Open the draft in Gmail" : "Open it again" }));
+}
 $$(".sendbar").forEach((bar) => {
   const kind = bar.dataset.send;
   const to = el("input", { type: "email", id: "to-" + kind, placeholder: "Recipient email (optional)", "aria-label": "Recipient email" });
   const st = el("div", { class: "st", role: "status" });
-  const btn = el("button", { class: "btn", type: "button", text: "Open in Gmail" });
+  const btn = el("button", { class: "btn", type: "button", text: EMAIL_LABEL });
   btn.onclick = () => {
     const addr = to.value.trim();
     if (addr && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { st.textContent = "That email address doesn't look right. Check it or leave it blank."; return; }
     const { subject, body } = SENDERS[kind]();
     if (!body || body === "Thinking…") { st.textContent = "Wait for the draft to finish, then open it in Gmail."; return; }
-    const url = "https://mail.google.com/mail/?view=cm&fs=1" + (addr ? "&to=" + encodeURIComponent(addr) : "") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body.slice(0, 6000));
-    const w = window.open(url, "_blank", "noopener");
-    st.replaceChildren(document.createTextNode(w === null ? "" : "Gmail opened in a new tab with the email filled in. Nothing is sent until you press Send. "), el("a", { href: url, target: "_blank", rel: "noopener", text: w === null ? "Open the draft in Gmail" : "Open it again" }));
+    emailDraft(addr, subject, body, st);
   };
   bar.replaceChildren(to, btn, st);
 });
