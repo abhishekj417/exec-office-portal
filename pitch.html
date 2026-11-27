@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Strategic Projects Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column, with a role-to-readiness map up front, then ready / building sections */
+:root{
+  --bg:#F5F6F9; --surface:#FFFFFF; --surface-2:#EEF0F5; --line:#DCE0E8;
+  --fg:#1B2233; --muted:#5D6678; --navy:#14213D; --navy-fg:#FFFFFF; --gold:#9A7642;
+  --ok:#2E7D32; --ok-soft:#E3F1E4; --build:#3F5F8F; --build-soft:#E2E9F4;
+  --display:"IBM Plex Serif",Cambria,Georgia,serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1320; --surface:#161D2E; --surface-2:#1E2739; --line:#2C364B; --fg:#E6E9F0; --muted:#9AA3B5;
+  --navy:#22345C; --gold:#D2AE73; --ok:#6CC070; --ok-soft:#1B2E1D; --build:#8FAEDD; --build-soft:#1D2A40; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1320; --surface:#161D2E; --surface-2:#1E2739; --line:#2C364B; --fg:#E6E9F0; --muted:#9AA3B5;
+  --navy:#22345C; --gold:#D2AE73; --ok:#6CC070; --ok-soft:#1B2E1D; --build:#8FAEDD; --build-soft:#1D2A40; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6}
+.hero{background:var(--navy);color:var(--navy-fg)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.hero .wrap{padding-block:56px 48px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#D9BE8C;font-weight:600}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(28px,4.4vw,42px);line-height:1.15;margin:10px 0 14px;text-wrap:balance}
+.hero p{max-width:64ch;color:#D3DAE8;margin:0}
+.hero .links{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.hero a{color:#fff;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 14px}
+.hero a:hover{background:rgba(255,255,255,.08)}
+main .wrap{padding-block:40px 64px;display:grid;gap:44px}
+h2{font-family:var(--display);font-weight:600;font-size:24px;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:0}
+td a{color:var(--fg);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ready{background:var(--ok-soft);color:var(--ok)} .building{background:var(--build-soft);color:var(--build)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:6px;min-width:0;scroll-margin-top:20px}
+.card .skill{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.card h3{font-family:var(--display);font-size:18px;margin:0 0 4px}
+.card .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:6px 0 0}
+.card p{margin:0;font-size:14px}
+.card.gap{border-style:dashed}
+.card .measure{margin-top:8px;font-size:13px;background:var(--surface-2);border-radius:6px;padding:8px 10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps > div{border-top:3px solid var(--navy);padding-top:10px}
+.steps .when{font-family:var(--mono);font-size:12.5px;color:var(--gold)}
+.steps ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.close{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.close p{margin:0 0 8px;max-width:70ch}
+.foot{font-size:12.5px;color:var(--muted)}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:760px){.cards,.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Manager, Strategic Projects · Executive Office</div>
+    <h1>What I already bring to the role, and how I will close the gaps</h1>
+    <p>I've mapped every part of the job description against my recent work in Group corporate finance. Most of it I have already done and learned from. A few parts I haven't done yet, and for each of those there's a concrete plan and a way for you to check progress. Names, figures and confidential details are left out.</p>
+    <div class="links"><a href="#map">The map</a><a href="#ready">Ready now</a><a href="#building">Still building</a><a href="/">See the working demo</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+
+    <section id="map">
+      <h2>The role, mapped against my experience</h2>
+      <p class="lead">Each line of the job description, with where I stand today. Nine of thirteen areas I have done in practice; four I am building.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>What the role asks for</th><th>Where I stand</th><th>Based on</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#r-projects">Lead strategic projects from start to finish</a></td><td><span class="pill ready">Ready</span></td><td>Deals taken to close; a wind-down carried through</td></tr>
+            <tr><td><a href="#r-rhythm">One tracker, a weekly update, a regular review cycle</a></td><td><span class="pill ready">Ready</span></td><td>A monthly review cycle I set up and run</td></tr>
+            <tr><td><a href="#r-numbers">Read P&amp;L, budgets and business cases; spot what doesn't add up</a></td><td><span class="pill ready">Ready</span></td><td>Valuations, investment papers, performance reviews</td></tr>
+            <tr><td><a href="#r-decisions">Options, trade-offs and clear recommendations</a></td><td><span class="pill ready">Ready</span></td><td>Recommendations to senior leaders, including no</td></tr>
+            <tr><td><a href="#r-follow">Record decisions and owners; follow through</a></td><td><span class="pill ready">Ready</span></td><td>A decisions and actions log for top leadership</td></tr>
+            <tr><td><a href="#r-people">Trusted relationships; influence without authority</a></td><td><span class="pill ready">Ready</span></td><td>Partners, advisers and colleagues with no reporting line</td></tr>
+            <tr><td><a href="#r-close">Post-project reviews and handover</a></td><td><span class="pill ready">Ready</span></td><td>Closing out a venture, loose ends included</td></tr>
+            <tr><td><a href="#r-tools">Executive papers, dashboards, Excel and PowerPoint</a></td><td><span class="pill ready">Ready</span></td><td>Templates, dashboards and AI tools built with the team</td></tr>
+            <tr><td><a href="#r-discretion">Complete discretion on sensitive matters</a></td><td><span class="pill ready">Ready</span></td><td>Shareholder and partner matters, handled need-to-know</td></tr>
+            <tr><td><a href="#b-pmo">Formal project discipline across many workstreams at once</a></td><td><span class="pill building">Building</span></td><td>Done deal by deal; not yet as one office-wide standard</td></tr>
+            <tr><td><a href="#b-businesses">How every Group business makes money and runs day to day</a></td><td><span class="pill building">Building</span></td><td>Seen mainly through finance and investments</td></tr>
+            <tr><td><a href="#b-represent">Represent the executive in meetings</a></td><td><span class="pill building">Building</span></td><td>Presented to top leadership; not yet acted on its behalf</td></tr>
+            <tr><td><a href="#b-scale">Run the operating rhythm across the whole Group</a></td><td><span class="pill building">Building</span></td><td>Done for one forum, not for five businesses</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ready">
+      <h2>Ready now</h2>
+      <p class="lead">For each, the work behind it, what it taught me, and how I'd use it in this office.</p>
+      <div class="cards">
+        <div class="card" id="r-projects">
+          <span class="skill">Lead strategic projects</span>
+          <h3>Seeing work through to the end</h3>
+          <p class="lbl">The work</p><p>An acquisition that took many steps to close, and a partnership that had to be wound down.</p>
+          <p class="lbl">What it taught me</p><p>Most of the effort sits in the final stretch: the paperwork, the approvals and the loose ends nobody owns.</p>
+          <p class="lbl">How I'll use it</p><p>Every initiative keeps one owner and a next step until it is formally handed over or closed.</p>
+        </div>
+        <div class="card" id="r-rhythm">
+          <span class="skill">Portfolio tracking · operating rhythm</span>
+          <h3>A regular rhythm beats ad hoc reviews</h3>
+          <p class="lbl">The work</p><p>Moving an investment review from "when needed" to a fixed monthly cycle with a simple scorecard.</p>
+          <p class="lbl">What it taught me</p><p>When a review has a date, decisions stop waiting for someone to ask, and a scorecard keeps each discussion on the same criteria.</p>
+          <p class="lbl">How I'll use it</p><p>A weekly priority review, monthly business reviews and a short Friday note.</p>
+        </div>
+        <div class="card" id="r-numbers">
+          <span class="skill">Business and financial insight</span>
+          <h3>Testing the numbers, respectfully</h3>
+          <p class="lbl">The work</p><p>Valuations, investment papers and reviews of how partner businesses were performing.</p>
+          <p class="lbl">What it taught me</p><p>The useful question is usually "what would have to be true?", and it lands better asked as a question than as a correction.</p>
+          <p class="lbl">How I'll use it</p><p>Work with each business's own numbers, not around them, and test the assumptions together with finance.</p>
+        </div>
+        <div class="card" id="r-decisions">
+          <span class="skill">Decision support</span>
+          <h3>Saying no is part of the job</h3>
+          <p class="lbl">The work</p><p>Recommendations to senior management, including on opportunities to pass on, and a credit decision where the extra cost wasn't worth it.</p>
+          <p class="lbl">What it taught me</p><p>A clear "not this one, and here's why" helps leadership as much as a yes.</p>
+          <p class="lbl">How I'll use it</p><p>Every brief ends with options, trade-offs and a recommendation, even when it is to wait or to decline.</p>
+        </div>
+        <div class="card" id="r-follow">
+          <span class="skill">Meetings and follow-through</span>
+          <h3>Decisions only count once someone owns them</h3>
+          <p class="lbl">The work</p><p>Keeping the decisions and actions log for a monthly meeting with the Group's top leadership, and following up between meetings.</p>
+          <p class="lbl">What it taught me</p><p>People follow through when the ask is clear, the date is realistic and their part has been made easier.</p>
+          <p class="lbl">How I'll use it</p><p>Minutes within 48 hours, one owner and one date per action, and open actions first on every agenda.</p>
+        </div>
+        <div class="card" id="r-people">
+          <span class="skill">Stakeholder relationships</span>
+          <h3>Listening changes the outcome</h3>
+          <p class="lbl">The work</p><p>A restructuring with a partner, where their point led us to revise our own proposal; coordinating advisers and colleagues who didn't report to me.</p>
+          <p class="lbl">What it taught me</p><p>Being willing to adjust builds more trust than winning the argument.</p>
+          <p class="lbl">How I'll use it</p><p>Support both sides: help business heads get decisions faster, never stand between them and the CEO.</p>
+        </div>
+        <div class="card" id="r-close">
+          <span class="skill">Lessons and handover</span>
+          <h3>A project ends when someone else owns it</h3>
+          <p class="lbl">The work</p><p>Closing out a venture: partner balances, premises, approvals and the final shareholder steps.</p>
+          <p class="lbl">What it taught me</p><p>A clean handover needs as much planning as the launch.</p>
+          <p class="lbl">How I'll use it</p><p>A short review after each project, with the results and open items handed to a named owner in the business.</p>
+        </div>
+        <div class="card" id="r-tools">
+          <span class="skill">Papers, dashboards and tools</span>
+          <h3>Technology only sticks if people use it</h3>
+          <p class="lbl">The work</p><p>Shared modelling and valuation templates, and helping the Finance team start using AI assistants; taking a small tool through information-security review.</p>
+          <p class="lbl">What it taught me</p><p>Adoption comes from fixing a real annoyance for the team, and from bringing IT and security in early.</p>
+          <p class="lbl">How I'll use it</p><p>Build the office's tracker on the Group's existing Microsoft 365, with IT, one useful step at a time.</p>
+        </div>
+        <div class="card" id="r-discretion">
+          <span class="skill">Confidentiality</span>
+          <h3>Discretion is a habit</h3>
+          <p class="lbl">The work</p><p>Matters involving shareholders and partners.</p>
+          <p class="lbl">What it taught me</p><p>Need-to-know works only if it is applied every day, not just when something feels sensitive.</p>
+          <p class="lbl">How I'll use it</p><p>Family and shareholder matters kept apart, shared strictly on a need-to-know basis. This page names no one.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="building">
+      <h2>Still building, and how I'll close each gap</h2>
+      <p class="lead">These are the parts I haven't done yet. Each has a plan, a date and something you can check.</p>
+      <div class="cards">
+        <div class="card gap" id="b-pmo">
+          <span class="skill">Project discipline</span>
+          <h3>One standard across many workstreams</h3>
+          <p class="lbl">Where I am</p><p>I've run each deal with its own checklist and plan, but not a single standard across many initiatives at once.</p>
+          <p class="lbl">My plan</p><p>Use one short toolkit for every initiative from week one: a one-page charter, a milestone plan and a risks-and-issues log. Complete a recognised project-management foundation course in the first quarter.</p>
+          <p class="measure">You'll see: every live initiative has a charter and a risks log by day 45.</p>
+        </div>
+        <div class="card gap" id="b-businesses">
+          <span class="skill">Business sense across the Group</span>
+          <h3>Learning each business from the inside</h3>
+          <p class="lbl">Where I am</p><p>I know the businesses mainly through their numbers and investments, less through how they run day to day.</p>
+          <p class="lbl">My plan</p><p>A listening tour in the first 30 days: time with each business head, a site visit, and their five measures that matter most.</p>
+          <p class="measure">You'll see: a one-page profile of each business by day 30, checked by its own head.</p>
+        </div>
+        <div class="card gap" id="b-represent">
+          <span class="skill">Representing the executive</span>
+          <h3>Speaking for the CEO, within limits</h3>
+          <p class="lbl">Where I am</p><p>I present to the Group's top leadership regularly, but I haven't yet attended meetings on a senior leader's behalf.</p>
+          <p class="lbl">My plan</p><p>Agree a short written mandate before each meeting (what I can agree, what I bring back), start with lower-stakes meetings, and debrief within two hours.</p>
+          <p class="measure">You'll see: a debrief note after every meeting I attend for you, and your call on when to widen the mandate.</p>
+        </div>
+        <div class="card gap" id="b-scale">
+          <span class="skill">Operating rhythm at Group scale</span>
+          <h3>From one forum to the whole Group</h3>
+          <p class="lbl">Where I am</p><p>I've built and run one monthly review cycle, not a rhythm spanning every business.</p>
+          <p class="lbl">My plan</p><p>Introduce it in stages so nobody gets overloaded: the weekly priority review in month one, monthly business reviews in month two, the quarterly strategic review in month three.</p>
+          <p class="measure">You'll see: papers out three working days before each review and minutes within 48 hours, tracked openly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The first 90 days</h2>
+      <p class="lead">Listen first, then set up the rhythm, then review it together.</p>
+      <div class="steps">
+        <div><div class="when">Days 1–30</div><ul><li>Listening tour of every business</li><li>One tracker of the CEO's initiatives</li><li>Weekly priority review starts</li></ul></div>
+        <div><div class="when">Days 31–60</div><ul><li>Charters and risk logs in place</li><li>Monthly business reviews start</li><li>Short Friday update each week</li></ul></div>
+        <div><div class="when">Days 61–90</div><ul><li>First quarterly strategic review</li><li>First project review and handover</li><li>Review the role together</li></ul></div>
+      </div>
+    </section>
+
+    <section class="close">
+      <h2>What I'm asking for</h2>
+      <p>The chance to do this role, with a review point at 90 days. If the gaps above aren't closing by then, we'll both know early, and the decision stays easy to revisit.</p>
+      <p class="foot">The working demo shows how I'd run the office day to day: <a href="/">open the demo</a>. All demo data is illustrative.</p>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>
