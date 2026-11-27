@@ -884,7 +884,7 @@ function renderPeople() {
       el("div", { class: "who" }, el("span", { class: "role", text: L.role }), el("span", { class: "mono " + (since > 21 ? "c-risk" : "muted"), text: since === 0 ? "Spoke today" : `${since} d since we spoke` })),
       el("div", {}, el("div", { class: "lbl", text: "What matters to them" }), el("div", { class: "val", text: L.cares })),
       el("div", {}, el("div", { class: "lbl", text: "How they like information" }), el("div", { class: "val", text: `${L.format} · ${L.channel}` })),
-      el("div", { class: "counts" }, el("span", { class: "pill s-wait", text: `${owns.length} open actions` }), over ? el("span", { class: "pill s-bad", text: `${over} overdue` }) : null, dec ? el("span", { class: "pill s-risk", text: `${dec} waiting on CEO` }) : null, since > 21 ? el("span", { class: "pill s-risk", text: "Due a catch-up" }) : null),
+      el("div", { class: "counts" }, el("span", { class: "pill s-wait", text: `${owns.length} open action${owns.length === 1 ? "" : "s"}` }), over ? el("span", { class: "pill s-bad", text: `${over} overdue` }) : null, dec ? el("span", { class: "pill s-risk", text: `${dec} waiting on CEO` }) : null, since > 21 ? el("span", { class: "pill s-risk", text: "Due a catch-up" }) : null),
       el("div", {}, btn));
   }));
   const pb = $("#playbook");
